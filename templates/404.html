@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Page Not Found - {{ site_settings.site_name|default:'Mablex Store' }}{% endblock %}
+
+{% block content %}
+<div class="min-h-[60vh] flex items-center justify-center py-12 px-4">
+    <div class="text-center">
+        <h1 class="text-9xl font-bold text-brand-amber">404</h1>
+        <h2 class="text-3xl font-bold text-brand-dark mt-4">Page Not Found</h2>
+        <p class="text-gray-600 mt-4 max-w-md mx-auto">
+            Sorry, the page you're looking for doesn't exist or has been moved.
+        </p>
+        <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="{% url 'shop:home' %}" class="bg-brand-amber text-white px-8 py-3 rounded-lg font-semibold hover:bg-amber-600 transition">
+                Go Home
+            </a>
+            <a href="{% url 'shop:shop' %}" class="border border-gray-300 text-gray-700 px-8 py-3 rounded-lg font-medium hover:bg-gray-50 transition">
+                Browse Products
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

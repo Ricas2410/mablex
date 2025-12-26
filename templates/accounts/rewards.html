@@ -1,0 +1,396 @@
+{% extends 'base.html' %}
+
+{% block title %}My Rewards - Mablex Store{% endblock %}
+
+{% block content %}
+<div class="bg-gradient-to-b from-gray-50 to-white min-h-screen py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Sidebar -->
+            {% include 'accounts/includes/sidebar.html' with active='rewards' %}
+            
+            <!-- Main Content -->
+            <div class="flex-1 space-y-6">
+                <!-- Rewards Header -->
+                <div class="bg-gradient-to-r from-brand-amber to-orange-500 rounded-2xl p-6 md:p-8 text-white relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+                    <div class="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2"></div>
+                    
+                    <div class="relative z-10">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                            <div>
+                                <h1 class="text-2xl md:text-3xl font-bold mb-2">Mablex Rewards</h1>
+                                <p class="text-white/80">Earn points on every purchase and unlock exclusive benefits</p>
+                            </div>
+                            
+                            <div class="text-center md:text-right">
+                                <div class="text-4xl md:text-5xl font-bold">{{ loyalty.points|default:0 }}</div>
+                                <div class="text-white/80 text-sm">Available Points</div>
+                                <div class="text-white/60 text-xs mt-1">Worth GH₵{{ loyalty.points_value|floatformat:2|default:"0.00" }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tier Status -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h2 class="text-lg font-bold text-gray-900 mb-4">Your Membership Tier</h2>
+                    
+                    <div class="flex items-center gap-4 mb-6">
+                        <!-- Tier Badge -->
+                        <div class="w-20 h-20 rounded-full flex items-center justify-center
+                            {% if loyalty.tier == 'platinum' %}bg-gradient-to-br from-gray-700 to-gray-900
+                            {% elif loyalty.tier == 'gold' %}bg-gradient-to-br from-yellow-400 to-yellow-600
+                            {% elif loyalty.tier == 'silver' %}bg-gradient-to-br from-gray-300 to-gray-500
+                            {% else %}bg-gradient-to-br from-amber-600 to-amber-800{% endif %}">
+                            <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                            </svg>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-900 capitalize">{{ loyalty.tier|default:'Bronze' }} Member</h3>
+                            <p class="text-gray-500">{{ loyalty.lifetime_points|default:0 }} lifetime points</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Tier Progress -->
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-500">Progress to next tier</span>
+                            <span class="font-medium text-gray-900">
+                                {% if loyalty.tier == 'platinum' %}
+                                    Maximum tier reached!
+                                {% elif loyalty.tier == 'gold' %}
+                                    {{ loyalty.lifetime_points }}/10,000 points
+                                {% elif loyalty.tier == 'silver' %}
+                                    {{ loyalty.lifetime_points }}/5,000 points
+                                {% else %}
+                                    {{ loyalty.lifetime_points|default:0 }}/1,000 points
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="h-3 bg-gray-100 rounded-full overflow-hidden">
+                            {% widthratio loyalty.lifetime_points|default:0 1000 100 as progress %}
+                            <div class="h-full bg-gradient-to-r from-brand-amber to-orange-500 rounded-full transition-all duration-500"
+                                 style="width: {% if loyalty.tier == 'platinum' %}100{% else %}{{ progress|default:0 }}{% endif %}%"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tier Benefits -->
+                    <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+                        {% for tier_name, tier_data in tier_info.items %}
+                        <div class="p-4 rounded-xl text-center {% if loyalty.tier == tier_name %}bg-brand-amber/10 border-2 border-brand-amber{% else %}bg-gray-50{% endif %}">
+                            <div class="text-sm font-semibold capitalize {% if loyalty.tier == tier_name %}text-brand-amber{% else %}text-gray-600{% endif %}">{{ tier_name }}</div>
+                            <div class="text-xs text-gray-500 mt-1">{{ tier_data.discount }}% off</div>
+                            <div class="text-xs text-gray-500">{{ tier_data.points_multiplier }}x points</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Referral Program -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h2 class="text-lg font-bold text-gray-900 mb-4">Refer Friends & Earn</h2>
+                    
+                    <div class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-5 mb-6">
+                        <div class="flex flex-col md:flex-row md:items-center gap-4">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-gray-900 mb-1">Your Referral Code</h3>
+                                <p class="text-sm text-gray-600">Share this code with friends. You both get 500 points when they make their first purchase!</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="bg-white px-6 py-3 rounded-lg border-2 border-dashed border-purple-300 font-mono font-bold text-lg text-purple-600">
+                                    {{ loyalty.referral_code|default:'XXXXXXXX' }}
+                                </div>
+                                <button onclick="navigator.clipboard.writeText('{{ loyalty.referral_code }}'); alert('Copied!');"
+                                        class="p-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-gray-500">Friends referred</span>
+                        <span class="font-bold text-gray-900">{{ loyalty.referral_count|default:0 }}</span>
+                    </div>
+                </div>
+
+                <!-- Available Rewards -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h2 class="text-lg font-bold text-gray-900 mb-4">Available Rewards</h2>
+                    
+                    {% if available_rewards %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {% for reward in available_rewards %}
+                        <div class="border border-gray-200 rounded-xl p-4 hover:shadow-md transition flex flex-col">
+                            <!-- Reward Header -->
+                            <div class="mb-3">
+                                <h3 class="font-bold text-lg text-gray-900">{{ reward.name }}</h3>
+                                <p class="text-sm text-gray-600">{{ reward.description|truncatewords:15 }}</p>
+                            </div>
+
+                            <!-- Points and Value -->
+                            <div class="space-y-2 my-4 border-t border-b border-gray-100 py-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-600 text-sm">Points Required</span>
+                                    <span class="font-bold text-lg text-brand-amber">{{ reward.points_required }}</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-600 text-sm">Reward Value</span>
+                                    <span class="font-bold text-lg text-green-600">GH₵{{ reward.voucher_amount }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Status and Action -->
+                            <div class="mt-auto">
+                                {% if loyalty and loyalty.points >= reward.points_required %}
+                                    {% if reward.max_redemptions and reward.redeemed_count >= reward.max_redemptions %}
+                                    <div class="w-full px-4 py-2 bg-gray-100 text-gray-600 text-center rounded-lg text-sm font-medium">
+                                        ✗ No Longer Available
+                                    </div>
+                                    {% else %}
+                                    <form method="post" action="{% url 'accounts:redeem_reward' %}" class="mt-3">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="reward_id" value="{{ reward.id }}">
+                                        <button type="submit" class="w-full px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition">
+                                            Redeem Now
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                {% else %}
+                                <div class="w-full px-4 py-2 bg-gray-100 text-gray-600 text-center rounded-lg text-sm font-medium">
+                                    {% if loyalty %}
+                                    Need {{ reward.points_required|add:"-"|add:loyalty.points|add:0 }} more points
+                                    {% else %}
+                                    Make a purchase to redeem
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+
+                                <!-- Availability -->
+                                {% if reward.max_redemptions %}
+                                <p class="text-xs text-gray-500 mt-2 text-center">
+                                    {{ reward.redeemed_count }}/{{ reward.max_redemptions }} redeemed
+                                </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-8 text-gray-500">
+                        <p>No rewards available at the moment. Check back soon!</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- My Redeemed Coupons -->
+                {% if user_coupons %}
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h2 class="text-lg font-bold text-gray-900 mb-4">My Coupons</h2>
+                    <div class="space-y-4">
+                        {% for coupon in user_coupons %}
+                        <div class="border border-gray-200 rounded-xl p-5 {% if coupon.is_used %}border-gray-400 bg-gray-50{% elif coupon.is_expired %}border-red-300 bg-red-50{% else %}border-green-300 bg-green-50{% endif %}">
+                            <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                                <div>
+                                    <h3 class="font-bold text-lg {% if coupon.is_used %}text-gray-600{% elif coupon.is_expired %}text-red-700{% else %}text-green-700{% endif %}">
+                                        {{ coupon.reward_product.name }}
+                                    </h3>
+                                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-3">
+                                        <div>
+                                            <p class="text-gray-600 text-xs">Coupon Code</p>
+                                            <p class="font-mono font-bold text-lg">{{ coupon.code }}</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-gray-600 text-xs">Value</p>
+                                            <p class="font-bold text-green-600">GH₵{{ coupon.reward_product.voucher_amount }}</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-gray-600 text-xs">Status</p>
+                                            {% if coupon.is_used %}
+                                            <p class="font-bold text-gray-600 text-sm">✓ Used</p>
+                                            {% elif coupon.is_expired %}
+                                            <p class="font-bold text-red-600 text-sm">✗ Expired</p>
+                                            {% else %}
+                                            <p class="font-bold text-green-600 text-sm">✓ Active</p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% if not coupon.is_used and not coupon.is_expired %}
+                                <button type="button" 
+                                        data-coupon="{{ coupon.coupon_code }}"
+                                        class="copy-coupon-btn mt-3 md:mt-0 px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition text-sm">
+                                    Copy Code
+                                </button>
+                                {% endif %}
+                            </div>
+                            {% if coupon.expires_at %}
+                            <p class="text-xs text-gray-500 mt-3">
+                                Expires: {{ coupon.expires_at|date:"M d, Y" }}
+                            </p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- How to Earn Points -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h2 class="text-lg font-bold text-gray-900 mb-4">Ways to Earn Points</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="flex items-start gap-4 p-4 bg-gray-50 rounded-xl">
+                            <div class="w-12 h-12 bg-brand-amber/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <svg class="w-6 h-6 text-brand-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Shop & Earn</h4>
+                                <p class="text-sm text-gray-500">Earn 1 point for every GH₵1 spent</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-4 p-4 bg-gray-50 rounded-xl">
+                            <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Refer Friends</h4>
+                                <p class="text-sm text-gray-500">Get 500 points per successful referral</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-4 p-4 bg-gray-50 rounded-xl">
+                            <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Write Reviews</h4>
+                                <p class="text-sm text-gray-500">Earn 50 points per approved review</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-4 p-4 bg-gray-50 rounded-xl">
+                            <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 15.546c-.523 0-1.046.151-1.5.454a2.704 2.704 0 01-3 0 2.704 2.704 0 00-3 0 2.704 2.704 0 01-3 0 2.704 2.704 0 00-3 0 2.704 2.704 0 01-3 0 2.701 2.701 0 00-1.5-.454M9 6v2m3-2v2m3-2v2M9 3h.01M12 3h.01M15 3h.01M21 21v-7a2 2 0 00-2-2H5a2 2 0 00-2 2v7h18zm-3-9v-2a2 2 0 00-2-2H8a2 2 0 00-2 2v2h12z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">Birthday Bonus</h4>
+                                <p class="text-sm text-gray-500">Get 200 bonus points on your birthday</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h2 class="text-lg font-bold text-gray-900 mb-4">Recent Activity</h2>
+                    
+                    {% if transactions %}
+                    <div class="space-y-3">
+                        {% for transaction in transactions %}
+                        <div class="flex items-center justify-between py-3 border-b border-gray-50 last:border-0">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full flex items-center justify-center
+                                    {% if transaction.transaction_type == 'earn' or transaction.transaction_type == 'bonus' or transaction.transaction_type == 'referral' %}bg-green-100 text-green-600
+                                    {% else %}bg-red-100 text-red-600{% endif %}">
+                                    {% if transaction.transaction_type == 'earn' or transaction.transaction_type == 'bonus' or transaction.transaction_type == 'referral' %}
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                    </svg>
+                                    {% else %}
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/>
+                                    </svg>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900">{{ transaction.reason|default:transaction.get_transaction_type_display }}</p>
+                                    <p class="text-xs text-gray-500">{{ transaction.created_at|date:"M d, Y" }}</p>
+                                </div>
+                            </div>
+                            <div class="font-semibold {% if transaction.transaction_type == 'earn' or transaction.transaction_type == 'bonus' or transaction.transaction_type == 'referral' %}text-green-600{% else %}text-red-600{% endif %}">
+                                {% if transaction.transaction_type == 'earn' or transaction.transaction_type == 'bonus' or transaction.transaction_type == 'referral' %}+{% else %}-{% endif %}{{ transaction.points }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-8 text-gray-500">
+                        <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <p>No transactions yet. Start shopping to earn points!</p>
+                        <a href="{% url 'shop:shop' %}" class="inline-block mt-4 text-brand-amber font-medium hover:underline">Browse Products</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Copy coupon code functionality
+document.querySelectorAll('.copy-coupon-btn').forEach(button => {
+    button.addEventListener('click', function(e) {
+        e.preventDefault();
+        const couponCode = this.getAttribute('data-coupon');
+        
+        // Use modern clipboard API with fallback
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(couponCode).then(() => {
+                // Visual feedback
+                const originalText = this.textContent;
+                this.textContent = '✓ Copied!';
+                this.classList.add('bg-green-800');
+                
+                setTimeout(() => {
+                    this.textContent = originalText;
+                    this.classList.remove('bg-green-800');
+                }, 2000);
+            }).catch(() => {
+                fallbackCopy(couponCode);
+            });
+        } else {
+            fallbackCopy(couponCode);
+        }
+    });
+});
+
+// Fallback copy method for older browsers
+function fallbackCopy(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    
+    try {
+        document.execCommand('copy');
+        // Show feedback
+        const event = new CustomEvent('copied', { detail: { text: text } });
+        document.dispatchEvent(event);
+    } catch (err) {
+        console.error('Failed to copy:', err);
+    }
+    
+    document.body.removeChild(textarea);
+}
+</script>
+{% endblock %}
+

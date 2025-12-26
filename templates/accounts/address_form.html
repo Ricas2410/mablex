@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Address - Mablex Store{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-8">
+    <h1 class="text-2xl md:text-3xl font-bold text-brand-dark mb-8">{{ action }} Address</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        {% include 'accounts/includes/sidebar.html' with active='addresses' %}
+
+        <div class="lg:col-span-3">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <form method="POST" action="">
+                    {% csrf_token %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Address Type</label>
+                            <select name="address_type" required
+                                    class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                                <option value="shipping" {% if address.address_type == 'shipping' %}selected{% endif %}>Shipping</option>
+                                <option value="billing" {% if address.address_type == 'billing' %}selected{% endif %}>Billing</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Full Name *</label>
+                            <input type="text" name="full_name" value="{{ address.full_name|default:'' }}" required
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number *</label>
+                            <input type="tel" name="phone" value="{{ address.phone|default:'' }}" required
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Address Line 1 *</label>
+                            <input type="text" name="address_line_1" value="{{ address.address_line_1|default:'' }}" required
+                                   placeholder="Street address, P.O. Box, etc."
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Address Line 2</label>
+                            <input type="text" name="address_line_2" value="{{ address.address_line_2|default:'' }}"
+                                   placeholder="Apartment, suite, unit, building, floor, etc."
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">City *</label>
+                            <input type="text" name="city" value="{{ address.city|default:'' }}" required
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Region *</label>
+                            <select name="region" required
+                                    class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                                <option value="">Select Region</option>
+                                <option value="Greater Accra" {% if address.region == 'Greater Accra' %}selected{% endif %}>Greater Accra</option>
+                                <option value="Ashanti" {% if address.region == 'Ashanti' %}selected{% endif %}>Ashanti</option>
+                                <option value="Western" {% if address.region == 'Western' %}selected{% endif %}>Western</option>
+                                <option value="Central" {% if address.region == 'Central' %}selected{% endif %}>Central</option>
+                                <option value="Eastern" {% if address.region == 'Eastern' %}selected{% endif %}>Eastern</option>
+                                <option value="Northern" {% if address.region == 'Northern' %}selected{% endif %}>Northern</option>
+                                <option value="Volta" {% if address.region == 'Volta' %}selected{% endif %}>Volta</option>
+                                <option value="Upper East" {% if address.region == 'Upper East' %}selected{% endif %}>Upper East</option>
+                                <option value="Upper West" {% if address.region == 'Upper West' %}selected{% endif %}>Upper West</option>
+                                <option value="Bono" {% if address.region == 'Bono' %}selected{% endif %}>Bono</option>
+                                <option value="Bono East" {% if address.region == 'Bono East' %}selected{% endif %}>Bono East</option>
+                                <option value="Ahafo" {% if address.region == 'Ahafo' %}selected{% endif %}>Ahafo</option>
+                                <option value="Savannah" {% if address.region == 'Savannah' %}selected{% endif %}>Savannah</option>
+                                <option value="North East" {% if address.region == 'North East' %}selected{% endif %}>North East</option>
+                                <option value="Oti" {% if address.region == 'Oti' %}selected{% endif %}>Oti</option>
+                                <option value="Western North" {% if address.region == 'Western North' %}selected{% endif %}>Western North</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Postal Code</label>
+                            <input type="text" name="postal_code" value="{{ address.postal_code|default:'' }}"
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        </div>
+                        <div class="flex items-center">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" name="is_default" {% if address.is_default %}checked{% endif %}
+                                       class="w-4 h-4 text-brand-amber focus:ring-brand-amber border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">Set as default address</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 mt-6">
+                        <button type="submit" class="bg-brand-amber text-white px-6 py-3 rounded-lg font-semibold hover:bg-amber-600 transition">
+                            Save Address
+                        </button>
+                        <a href="{% url 'accounts:address_list' %}" class="border border-gray-300 text-gray-700 px-6 py-3 rounded-lg font-medium hover:bg-gray-50 transition">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

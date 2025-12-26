@@ -1,0 +1,105 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+ENV/
+env/
+.venv/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+/media/
+/staticfiles/
+
+# Environment Variables
+.env
+.env.local
+.env.production
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Fly.io
+.fly/
+
+# Coverage
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+
+# Jupyter
+.ipynb_checkpoints
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# Sensitive files and documentation
+deployment_Guide.md
+domain_setup.md
+*DEPLOYMENT*
+*CONFIGURATION*
+*SECRETS*
+fly.toml
+docker-compose*.yml
+Dockerfile.local
+
+# Backup files
+backups/
+*.backup
+*.sql
+*.json.backup
+
+# Temporary and test files
+test_*.py
+check_settings.py
+seed_delivery.py
+test_content.py
+test_rewards.py
+
+# Documentation that shouldn't be in repo
+QUICK_*.md
+REWARDS_*.md
+MONITORING_*.md
+SYSTEM_ANALYSIS_*.md
+TESTING_*.md
+
+# MablexV1.2 (old version)
+MablexV1.2/

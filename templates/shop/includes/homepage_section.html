@@ -1,0 +1,187 @@
+<!-- Homepage Section Component - Jumia Style -->
+<!-- Renders a single admin-managed homepage section with products -->
+<section class="py-6 lg:py-8 {{ section.get_background_classes }}" 
+         id="section-{{ section.slug }}"
+         {% if section.show_countdown and section.countdown_end_date %}
+         x-data="{ 
+             timeLeft: null,
+             init() {
+                 this.updateCountdown();
+                 setInterval(() => this.updateCountdown(), 1000);
+             },
+             updateCountdown() {
+                 const end = new Date('{{ section.countdown_end_date|date:'c' }}');
+                 const now = new Date();
+                 const diff = end - now;
+                 if (diff > 0) {
+                     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                     const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                     const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                     const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                     this.timeLeft = { days, hours, minutes, seconds };
+                 } else {
+                     this.timeLeft = null;
+                 }
+             }
+         }"
+         {% endif %}>
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
+        <!-- Section Header -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 sm:mb-6 gap-3">
+            <div class="flex items-center gap-3">
+                {% if section.icon_svg %}
+                <div class="{{ section.icon_bg_color }} p-2 sm:p-2.5 rounded-lg">
+                    {{ section.icon_svg|safe }}
+                </div>
+                {% endif %}
+                <div>
+                    <h2 class="text-lg sm:text-xl lg:text-2xl font-bold {{ section.get_text_classes }}">
+                        {{ section.name }}
+                    </h2>
+                    {% if section.subtitle %}
+                    <p class="text-sm {{ section.get_text_classes }} opacity-80 mt-0.5">{{ section.subtitle }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <!-- Countdown Timer -->
+                {% if section.show_countdown and section.countdown_end_date %}
+                <div class="flex items-center gap-2" x-show="timeLeft">
+                    <span class="text-xs {{ section.get_text_classes }} opacity-70 hidden sm:inline">Ends in:</span>
+                    <div class="flex gap-1">
+                        <template x-if="timeLeft && timeLeft.days > 0">
+                            <div class="bg-black/80 text-white px-1.5 py-0.5 rounded text-xs font-bold">
+                                <span x-text="timeLeft.days"></span>d
+                            </div>
+                        </template>
+                        <div class="bg-black/80 text-white px-1.5 py-0.5 rounded text-xs font-bold">
+                            <span x-text="timeLeft ? String(timeLeft.hours).padStart(2, '0') : '00'"></span>
+                        </div>
+                        <span class="{{ section.get_text_classes }}">:</span>
+                        <div class="bg-black/80 text-white px-1.5 py-0.5 rounded text-xs font-bold">
+                            <span x-text="timeLeft ? String(timeLeft.minutes).padStart(2, '0') : '00'"></span>
+                        </div>
+                        <span class="{{ section.get_text_classes }}">:</span>
+                        <div class="bg-black/80 text-white px-1.5 py-0.5 rounded text-xs font-bold">
+                            <span x-text="timeLeft ? String(timeLeft.seconds).padStart(2, '0') : '00'"></span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- View All Button -->
+                {% if section.show_view_all %}
+                <a href="{% if section.view_all_link %}{{ section.view_all_link }}{% else %}{% url 'shop:shop' %}{% endif %}" 
+                   class="text-sm font-semibold {% if section.get_text_classes == 'text-white' %}text-white hover:text-gray-200{% else %}text-brand-amber hover:text-amber-600{% endif %} flex items-center gap-1 transition">
+                    <span class="hidden sm:inline">See All</span>
+                    <span class="sm:hidden">All</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Products Grid with Banner -->
+        {% if section.banner_image and section.display_style == 'banner_grid' %}
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+            <!-- Banner -->
+            <div class="{% if section.banner_position == 'left' %}lg:col-span-1 order-first{% else %}lg:col-span-1 order-last{% endif %}">
+                <a href="{{ section.banner_link|default:'#' }}" class="block h-full">
+                    <picture>
+                        {% if section.banner_mobile_image %}
+                        <source media="(max-width: 1023px)" srcset="{{ section.banner_mobile_image.url }}">
+                        {% endif %}
+                        <img src="{{ section.banner_image.url }}" alt="{{ section.name }}" 
+                             class="w-full h-full object-cover rounded-lg">
+                    </picture>
+                </a>
+            </div>
+            
+            <!-- Products -->
+            <div class="lg:col-span-4">
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-3">
+                    {% for product in section.section_products %}
+                    {% include 'shop/includes/product_card_grid.html' with product=product %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Standard Grid (6 cols on XL, responsive down) -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3" 
+             id="products-grid-{{ section.slug }}">
+            {% for product in section.section_products %}
+            {% include 'shop/includes/product_card_grid.html' with product=product %}
+            {% endfor %}
+        </div>
+        
+        <!-- Load More Button -->
+        {% if section.section_products|length >= section.products_limit %}
+        <div class="text-center mt-6" x-data="{ 
+            loading: false, 
+            page: 1, 
+            hasMore: true,
+            async loadMore() {
+                if (this.loading || !this.hasMore) return;
+                this.loading = true;
+                this.page++;
+                try {
+                    const response = await fetch(`/api/section/{{ section.slug }}/products/?page=${this.page}&per_page={{ section.products_limit }}`);
+                    const data = await response.json();
+                    if (data.products && data.products.length > 0) {
+                        const grid = document.getElementById('products-grid-{{ section.slug }}');
+                        data.products.forEach(product => {
+                            const card = this.createProductCard(product);
+                            grid.insertAdjacentHTML('beforeend', card);
+                        });
+                        this.hasMore = data.has_next;
+                    } else {
+                        this.hasMore = false;
+                    }
+                } catch (error) {
+                    console.error('Error loading products:', error);
+                }
+                this.loading = false;
+            },
+            createProductCard(product) {
+                return `
+                    <div class='group bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden border border-gray-100 hover:border-brand-amber/30'>
+                        <a href='${product.url}' class='block'>
+                            <div class='aspect-square bg-gray-50 relative overflow-hidden'>
+                                <img src='${product.image}' alt='${product.name}' class='w-full h-full object-cover group-hover:scale-105 transition duration-300' loading='lazy'>
+                                ${product.is_on_sale ? `<span class='absolute top-1 left-1 bg-orange-500 text-white text-[8px] sm:text-[9px] font-bold px-1 py-0.5 rounded'>-${product.discount_percentage}%</span>` : ''}
+                                ${!product.is_in_stock ? `<div class='absolute inset-0 bg-black/40 flex items-center justify-center'><span class='bg-gray-800 text-white text-[9px] font-bold px-2 py-1 rounded'>Sold Out</span></div>` : ''}
+                            </div>
+                            <div class='p-2'>
+                                <h3 class='text-gray-800 group-hover:text-brand-amber transition text-[11px] sm:text-xs font-medium line-clamp-2 leading-tight min-h-[28px] sm:min-h-[32px]'>${product.name}</h3>
+                                <div class='mt-1 flex items-baseline gap-1 flex-wrap'>
+                                    <span class='text-sm font-bold text-gray-900'>GH₵${product.price}</span>
+                                    ${product.is_on_sale ? `<span class='text-[9px] sm:text-[10px] text-gray-400 line-through'>GH₵${product.compare_at_price}</span>` : ''}
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                `;
+            }
+        }">
+            <button @click="loadMore()" 
+                    x-show="hasMore"
+                    :disabled="loading"
+                    class="inline-flex items-center gap-2 bg-white border-2 border-brand-amber text-brand-amber px-6 py-2.5 rounded-lg font-semibold hover:bg-brand-amber hover:text-white transition">
+                <span x-show="!loading">Load More</span>
+                <span x-show="loading" class="flex items-center gap-2">
+                    <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Loading...
+                </span>
+            </button>
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+</section>

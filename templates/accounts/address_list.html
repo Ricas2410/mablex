@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}My Addresses - Mablex Store{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-8">
+    <h1 class="text-2xl md:text-3xl font-bold text-brand-dark mb-8">My Addresses</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        {% include 'accounts/includes/sidebar.html' with active='addresses' %}
+
+        <div class="lg:col-span-3">
+            <div class="flex justify-between items-center mb-6">
+                <p class="text-gray-600">{{ addresses.count }} address(es) saved</p>
+                <a href="{% url 'accounts:address_add' %}" class="bg-brand-amber text-white px-4 py-2 rounded-lg font-medium hover:bg-amber-600 transition flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Add Address
+                </a>
+            </div>
+
+            {% if addresses %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {% for address in addresses %}
+                <div class="bg-white rounded-xl shadow-sm p-6 relative {% if address.is_default %}ring-2 ring-brand-amber{% endif %}">
+                    {% if address.is_default %}
+                    <span class="absolute top-4 right-4 bg-brand-amber text-white text-xs font-bold px-2 py-1 rounded">
+                        Default
+                    </span>
+                    {% endif %}
+                    
+                    <span class="inline-block bg-gray-100 text-gray-600 text-xs font-medium px-2 py-1 rounded mb-3 capitalize">
+                        {{ address.address_type }}
+                    </span>
+                    
+                    <p class="font-semibold text-gray-900 mb-2">{{ address.full_name }}</p>
+                    <p class="text-gray-600 text-sm">
+                        {{ address.address_line_1 }}<br>
+                        {% if address.address_line_2 %}{{ address.address_line_2 }}<br>{% endif %}
+                        {{ address.city }}, {{ address.region }}<br>
+                        {% if address.postal_code %}{{ address.postal_code }}<br>{% endif %}
+                        Phone: {{ address.phone }}
+                    </p>
+                    
+                    <div class="flex gap-3 mt-4 pt-4 border-t border-gray-100">
+                        <a href="{% url 'accounts:address_edit' pk=address.pk %}" class="text-brand-amber hover:underline text-sm font-medium">Edit</a>
+                        {% if not address.is_default %}
+                        <form action="{% url 'accounts:address_set_default' pk=address.pk %}" method="POST" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="text-gray-600 hover:text-brand-amber text-sm font-medium">Set as Default</button>
+                        </form>
+                        {% endif %}
+                        <form action="{% url 'accounts:address_delete' pk=address.pk %}" method="POST" class="inline"
+                              onsubmit="return confirm('Are you sure you want to delete this address?')">
+                            {% csrf_token %}
+                            <button type="submit" class="text-red-500 hover:underline text-sm font-medium">Delete</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="bg-white rounded-xl shadow-sm p-12 text-center">
+                <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">No addresses saved</h3>
+                <p class="text-gray-500 mb-4">Add an address for faster checkout.</p>
+                <a href="{% url 'accounts:address_add' %}" class="inline-block bg-brand-amber text-white px-6 py-3 rounded-lg font-semibold hover:bg-amber-600 transition">
+                    Add Address
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

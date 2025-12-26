@@ -1,0 +1,98 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}{% if product %}Edit{% else %}Create{% endif %} Reward - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <h1 class="text-3xl font-bold text-gray-900">
+            {% if product %}Edit Reward{% else %}Create New Reward{% endif %}
+        </h1>
+        <a href="{% url 'dashboard:manage_reward_products' %}" class="text-blue-600 hover:text-blue-800">← Back to Rewards</a>
+    </div>
+
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+
+        <!-- Basic Information -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">Reward Details</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Reward Name *</label>
+                    <input type="text" name="name" value="{{ product.name|default:'' }}" required 
+                           placeholder="e.g., GH₵50 Discount Coupon"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Points Required *</label>
+                    <input type="number" name="required_points" value="{{ product.points_required|default:'' }}" required min="1" 
+                           placeholder="e.g., 1000"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <p class="mt-1 text-xs text-gray-500">Users need this many points to redeem</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Reward Value (GH₵) *</label>
+                    <input type="number" name="voucher_amount" value="{{ product.voucher_amount|default:'' }}" required step="0.01" min="0" 
+                           placeholder="e.g., 50.00"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <p class="mt-1 text-xs text-gray-500">Coupon value user receives</p>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                    <textarea name="description" rows="2" 
+                              placeholder="e.g., Redeem 1000 points for a GH₵50 discount coupon valid on all items"
+                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">{{ product.description|default:'' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Availability -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">Availability</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg">
+                    <input type="checkbox" name="is_active" id="isActive" {% if product.is_active %}checked{% endif %} 
+                           class="w-5 h-5 border-gray-300 rounded focus:ring-2 focus:ring-blue-500">
+                    <label for="isActive" class="text-sm font-medium text-gray-700">Active (Available for Redemption)</label>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Maximum Redemptions</label>
+                    <input type="number" name="max_redemptions" value="{{ product.max_redemptions|default:'' }}" min="0" 
+                           placeholder="Leave empty for unlimited"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <p class="mt-1 text-xs text-gray-500">0 or empty = unlimited redemptions</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Box -->
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div class="flex gap-3">
+                <svg class="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                </svg>
+                <div class="text-sm text-blue-800">
+                    <p class="font-medium mb-1">How it works:</p>
+                    <p>Users accumulate points through purchases. When they reach the point threshold, they can redeem this reward to get a coupon code worth GH₵{{ product.voucher_amount|default:'X' }}. They can use the code during checkout.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="flex justify-end gap-3">
+            <a href="{% url 'dashboard:manage_reward_products' %}" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50">
+                Cancel
+            </a>
+            <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+                {% if product %}Update Reward{% else %}Create Reward{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

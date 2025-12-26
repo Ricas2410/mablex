@@ -1,0 +1,683 @@
+{% extends 'product_monitor/base.html' %}
+{% load static %}
+
+{% block title %}Monitoring Results - Product Monitoring{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Custom scrollbar for webkit browsers */
+    .scrollbar-thin::-webkit-scrollbar {
+        height: 8px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+        background: #cbd5e0;
+        border-radius: 4px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+        background: #a0aec0;
+    }
+
+    /* Scroll indicator shadow */
+    .scroll-shadow {
+        position: relative;
+    }
+    .scroll-shadow::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 30px;
+        background: linear-gradient(to left, rgba(0,0,0,0.05), transparent);
+        pointer-events: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8 py-6 max-w-[1600px] mx-auto">
+    <!-- Header -->
+    <div class="mb-4 sm:mb-6">
+        <a href="/admin-dashboard/monitor/"
+           class="text-brand-amber hover:text-yellow-600 font-medium text-sm sm:text-base">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Results Header -->
+    <div class="bg-white shadow rounded-lg p-4 sm:p-6 mb-4 sm:mb-6">
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Monitoring Results</h1>
+                {% if last_run_at %}
+                    <p class="text-xs sm:text-sm text-gray-600 mt-1 sm:mt-2">
+                        Last run: {{ last_run_at|date:"F j, Y, g:i a" }}
+                    </p>
+                {% else %}
+                    <p class="text-xs sm:text-sm text-gray-600 mt-1 sm:mt-2">No monitoring runs completed yet</p>
+                {% endif %}
+            </div>
+            <div class="flex gap-2 sm:gap-4">
+                <button onclick="window.print()" class="px-3 sm:px-4 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition">
+                    <span class="hidden sm:inline">Print Results</span>
+                    <span class="sm:hidden">Print</span>
+                </button>
+                <a href="/admin-dashboard/monitor/run/"
+                   class="px-3 sm:px-4 py-2 border border-transparent text-xs sm:text-sm font-medium rounded-lg text-white bg-brand-amber hover:bg-yellow-600 transition">
+                    <span class="hidden sm:inline">Run New Scan</span>
+                    <span class="sm:hidden">Scan</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mt-4 sm:mt-6">
+            <div class="bg-blue-50 rounded-lg p-3">
+                <p class="text-xs font-medium text-blue-600">Total</p>
+                <p class="text-xl sm:text-2xl font-bold text-blue-900">{{ stats.total_scanned }}</p>
+            </div>
+            <div class="bg-green-50 rounded-lg p-3">
+                <p class="text-xs font-medium text-green-600">Found</p>
+                <p class="text-xl sm:text-2xl font-bold text-green-900">{{ stats.found_count }}</p>
+            </div>
+            <div class="bg-red-50 rounded-lg p-3">
+                <p class="text-xs font-medium text-red-600">Not Found</p>
+                <p class="text-xl sm:text-2xl font-bold text-red-900">{{ stats.not_found_count }}</p>
+            </div>
+            <div class="bg-yellow-50 rounded-lg p-3">
+                <p class="text-xs font-medium text-yellow-600">Price Δ</p>
+                <p class="text-xl sm:text-2xl font-bold text-yellow-900">{{ stats.price_changed }}</p>
+            </div>
+            <div class="bg-purple-50 rounded-lg p-3">
+                <p class="text-xs font-medium text-purple-600">Out Stock</p>
+                <p class="text-xl sm:text-2xl font-bold text-purple-900">{{ stats.out_of_stock }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white shadow rounded-lg p-4 sm:p-6 mb-4 sm:mb-6">
+        <form method="get" class="space-y-3 sm:space-y-0 sm:flex sm:flex-wrap sm:gap-3 sm:items-end">
+            <div class="flex-1 min-w-[200px]">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Search</label>
+                <input type="text" name="search" value="{{ search }}"
+                       placeholder="Product name..."
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-amber focus:border-transparent">
+            </div>
+            <div class="flex-1 min-w-[150px]">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Status</label>
+                <select name="status"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-amber focus:border-transparent">
+                    <option value="">All</option>
+                    <option value="found" {% if status_filter == 'found' %}selected{% endif %}>Found</option>
+                    <option value="not_found" {% if status_filter == 'not_found' %}selected{% endif %}>Not Found</option>
+                    <option value="price_changed" {% if status_filter == 'price_changed' %}selected{% endif %}>Price Changed</option>
+                    <option value="out_of_stock" {% if status_filter == 'out_of_stock' %}selected{% endif %}>Out of Stock</option>
+                </select>
+            </div>
+            <div class="flex-1 min-w-[150px]">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Supplier</label>
+                <select name="supplier"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-amber focus:border-transparent">
+                    <option value="">All</option>
+                    <option value="jumia" {% if supplier_filter == 'jumia' %}selected{% endif %}>Jumia</option>
+                    <option value="temu" {% if supplier_filter == 'temu' %}selected{% endif %}>Temu</option>
+                </select>
+            </div>
+            <div class="flex gap-2">
+                <button type="submit"
+                        class="px-4 py-2 bg-gray-800 text-white text-sm font-semibold rounded-lg hover:bg-gray-700 transition">
+                    Filter
+                </button>
+                <a href="/admin-dashboard/monitor/results/"
+                   class="px-4 py-2 text-gray-700 text-sm font-semibold hover:text-gray-900 transition border border-gray-300 rounded-lg hover:bg-gray-50">
+                    Clear
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tabs -->
+    <div class="bg-white shadow rounded-lg overflow-hidden">
+        <div class="border-b border-gray-200 overflow-x-auto">
+            <nav class="-mb-px flex space-x-2 sm:space-x-6 px-3 sm:px-6" aria-label="Tabs">
+                <button onclick="switchTab('found')"
+                        class="tab-button py-3 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm border-brand-amber text-brand-amber whitespace-nowrap"
+                        data-tab="found">
+                    <span class="hidden sm:inline">Found ({{ stats.found_count }})</span>
+                    <span class="sm:hidden">Found</span>
+                </button>
+                <button onclick="switchTab('not-found')"
+                        class="tab-button py-3 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap"
+                        data-tab="not-found">
+                    <span class="hidden sm:inline">Not Found ({{ stats.not_found_count }})</span>
+                    <span class="sm:hidden">Not Found</span>
+                </button>
+                <button onclick="switchTab('price-changed')"
+                        class="tab-button py-3 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap"
+                        data-tab="price-changed">
+                    <span class="hidden sm:inline">Price Changed ({{ stats.price_changed }})</span>
+                    <span class="sm:hidden">Price Δ</span>
+                </button>
+                <button onclick="switchTab('out-of-stock')"
+                        class="tab-button py-3 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap"
+                        data-tab="out-of-stock">
+                    <span class="hidden sm:inline">Out of Stock ({{ stats.out_of_stock }})</span>
+                    <span class="sm:hidden">Out Stock</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="p-4 sm:p-6">
+            <!-- Found Products Tab -->
+            <div id="found-tab" class="tab-content">
+                <!-- Mobile Card View -->
+                <div class="md:hidden space-y-4">
+                    {% for result in found_products %}
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+                        <!-- Product Header -->
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex-1">
+                                <h3 class="text-sm font-semibold text-gray-900">{{ result.product.name }}</h3>
+                                <p class="text-xs text-gray-500 mt-1">SKU: {{ result.product.sku|default:"N/A" }}</p>
+                            </div>
+                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                {{ result.get_supplier_display }}
+                            </span>
+                        </div>
+                        
+                        <!-- Price Section -->
+                        <div class="grid grid-cols-2 gap-4 mb-3">
+                            <div>
+                                <p class="text-xs text-gray-500">Local Price</p>
+                                <p class="text-sm font-semibold text-gray-900">₵{{ result.product.price }}</p>
+                            </div>
+                            {% if result.current_price %}
+                            <div>
+                                <p class="text-xs text-gray-500">Supplier Price</p>
+                                <p class="text-sm font-semibold {% if result.current_price > result.product.price %}text-orange-600{% elif result.current_price < result.product.price %}text-green-600{% else %}text-gray-600{% endif %}">
+                                    ₵{{ result.current_price }}
+                                </p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Stock Status -->
+                        <div class="mb-3">
+                            {% if result.current_stock %}
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    {{ result.stock_text|default:"In Stock" }}
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                    <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    {{ result.stock_text|default:"Out of Stock" }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Matched Name -->
+                        {% if result.matched_supplier_name %}
+                        <div class="mb-3 p-2 bg-gray-50 rounded">
+                            <p class="text-xs text-gray-600">
+                                <span class="font-medium">Matched:</span> {{ result.matched_supplier_name }}
+                            </p>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Footer with Last Checked and Actions -->
+                        <div class="flex justify-between items-center pt-3 border-t border-gray-100">
+                            <p class="text-xs text-gray-500">
+                                {% if result.last_checked_at %}
+                                    {{ result.last_checked_at|timesince }} ago
+                                {% else %}
+                                    Never checked
+                                {% endif %}
+                            </p>
+                            <div class="flex space-x-2">
+                                {% if result.supplier_url %}
+                                <a href="{{ result.supplier_url }}" target="_blank" 
+                                   class="text-blue-600 hover:text-blue-900 p-1" title="View on supplier site">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                                    </svg>
+                                </a>
+                                {% endif %}
+                                <a href="/admin-dashboard/monitor/logs/{{ result.pk }}/" 
+                                   class="text-gray-600 hover:text-gray-900 p-1" title="View logs">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">No found products</h3>
+                        <p class="mt-1 text-sm text-gray-500">No products were found on supplier sites.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Desktop Table View -->
+                <div class="hidden md:block overflow-x-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                    <table class="min-w-full divide-y divide-gray-200" style="min-width: 800px;">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                                    Product
+                                </th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                                    Supplier
+                                </th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                                    Price
+                                </th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                                    Stock Status
+                                </th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                                    Last Checked
+                                </th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            {% for result in found_products %}
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-4 py-3">
+                                    <div class="text-sm font-medium text-gray-900 truncate max-w-xs">
+                                        {{ result.product.name }}
+                                    </div>
+                                    <div class="text-xs text-gray-500">
+                                        SKU: {{ result.product.sku|default:"N/A" }}
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">{{ result.get_supplier_display }}</div>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <div class="text-sm space-y-1">
+                                        <div class="text-gray-900">₵{{ result.product.price }}</div>
+                                        {% if result.current_price %}
+                                        <div class="{% if result.current_price > result.product.price %}text-orange-600{% elif result.current_price < result.product.price %}text-green-600{% else %}text-gray-600{% endif %}">
+                                            ₵{{ result.current_price }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <div class="text-sm">
+                                        {% if result.current_stock %}
+                                            <span class="text-green-600 font-semibold">{{ result.stock_text|default:"In Stock" }}</span>
+                                        {% else %}
+                                            <span class="text-red-600 font-semibold">{{ result.stock_text|default:"Out of Stock" }}</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
+                                    {% if result.last_checked_at %}
+                                        {{ result.last_checked_at|timesince }} ago
+                                    {% else %}
+                                        Never
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-right text-sm font-medium">
+                                    <div class="flex justify-end space-x-2">
+                                        {% if result.supplier_url %}
+                                        <a href="{{ result.supplier_url }}" target="_blank" 
+                                           class="text-blue-600 hover:text-blue-900" title="View on supplier site">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                                            </svg>
+                                        </a>
+                                        {% endif %}
+                                        <a href="/admin-dashboard/monitor/logs/{{ result.pk }}/" 
+                                           class="text-gray-600 hover:text-gray-900" title="View logs">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                            </svg>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% if result.matched_supplier_name %}
+                            <tr class="bg-gray-50">
+                                <td colspan="6" class="px-6 py-2 text-xs text-gray-500">
+                                    Matched: {{ result.matched_supplier_name }}
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="px-6 py-12 text-center">
+                                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <h3 class="mt-2 text-sm font-medium text-gray-900">No found products</h3>
+                                    <p class="mt-1 text-sm text-gray-500">No products were found on supplier sites.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Not Found Products Tab -->
+            <div id="not-found-tab" class="tab-content hidden">
+                <!-- Mobile Card View -->
+                <div class="md:hidden space-y-4">
+                    {% for sp in not_found_products %}
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+                        <!-- Product Header -->
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex-1">
+                                <h3 class="text-sm font-semibold text-gray-900">{{ sp.product.name }}</h3>
+                                <p class="text-xs text-gray-500 mt-1">SKU: {{ sp.product.sku|default:"N/A" }}</p>
+                            </div>
+                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                {{ sp.get_supplier_display }}
+                            </span>
+                        </div>
+                        
+                        <!-- Search Term -->
+                        <div class="mb-3 p-3 bg-yellow-50 rounded border border-yellow-200">
+                            <p class="text-xs text-gray-600 mb-1">Search term used:</p>
+                            <p class="text-sm font-medium text-gray-900 truncate">{{ sp.search_name }}</p>
+                        </div>
+                        
+                        <!-- Footer with Last Checked and Actions -->
+                        <div class="flex justify-between items-center pt-3 border-t border-gray-100">
+                            <p class="text-xs text-gray-500">
+                                {% if sp.last_checked_at %}
+                                    {{ sp.last_checked_at|timesince }} ago
+                                {% else %}
+                                    Never checked
+                                {% endif %}
+                            </p>
+                            <a href="/admin-dashboard/monitor/logs/{{ sp.pk }}/" 
+                               class="inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50">
+                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                View Logs
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">No products not found</h3>
+                        <p class="mt-1 text-sm text-gray-500">All products were found on supplier sites.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Desktop Table View -->
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Product
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Supplier
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Search Term Used
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Last Checked
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            {% for sp in not_found_products %}
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">
+                                        {{ sp.product.name }}
+                                    </div>
+                                    <div class="text-sm text-gray-500">
+                                        SKU: {{ sp.product.sku|default:"N/A" }}
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                                        {{ sp.get_supplier_display }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                    {{ sp.search_name }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {% if sp.last_checked_at %}
+                                        {{ sp.last_checked_at|timesince }} ago
+                                    {% else %}
+                                        Never
+                                    {% endif %}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <a href="/admin-dashboard/monitor/logs/{{ sp.pk }}/" 
+                                       class="text-gray-600 hover:text-gray-900">
+                                        View Logs
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">
+                                    No products found in this category
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Critical Items Tab -->
+            <div id="critical-tab" class="tab-content hidden">
+                <div class="bg-orange-50 border-l-4 border-orange-400 p-4 mb-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-orange-400" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm text-orange-700">
+                                <strong>Critical items:</strong> Products where the supplier price is higher than yours. You have a competitive advantage - consider maintaining or adjusting your prices strategically.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Product
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Supplier
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Price Difference
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Your Price
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Their Price
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            {% for sp in critical_items %}
+                            <tr class="bg-orange-50">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">
+                                        {{ sp.product.name }}
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-orange-100 text-orange-800">
+                                        {{ sp.get_supplier_display }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-orange-600 font-medium">
+                                        +₵{{ sp.price_difference|floatformat:2 }} ({{ sp.price_difference_percent|floatformat:1 }}% higher)
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                    ₵{{ sp.product.price }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-orange-600 font-medium">
+                                    ₵{{ sp.current_price }}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">
+                                    No critical items found
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Out of Stock Tab -->
+            <div id="out-of-stock-tab" class="tab-content hidden">
+                <div class="bg-purple-50 border-l-4 border-purple-400 p-4 mb-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-purple-400" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm text-purple-700">
+                                <strong>Out of stock items:</strong> Products that are currently unavailable on the supplier site. You may want to pause monitoring for these items.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Product
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Supplier
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Your Stock
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Their Stock
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Last Checked
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            {% for sp in out_of_stock_items %}
+                            <tr class="bg-purple-50">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">
+                                        {{ sp.product.name }}
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">
+                                        {{ sp.get_supplier_display }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    {% if sp.product.stock > 0 %}
+                                        <span class="text-sm text-green-600">In Stock ({{ sp.product.stock }})</span>
+                                    {% else %}
+                                        <span class="text-sm text-red-600">Out of Stock</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="text-sm text-red-600">Out of Stock</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {% if sp.last_checked_at %}
+                                        {{ sp.last_checked_at|timesince }} ago
+                                    {% else %}
+                                        Never
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">
+                                    No out of stock items
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function switchTab(tabName) {
+    // Hide all tabs
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.add('hidden');
+    });
+    
+    // Remove active state from all buttons
+    document.querySelectorAll('.tab-button').forEach(button => {
+        button.classList.remove('border-brand-amber', 'text-brand-amber');
+        button.classList.add('border-transparent', 'text-gray-500');
+    });
+    
+    // Show selected tab
+    document.getElementById(tabName + '-tab').classList.remove('hidden');
+    
+    // Add active state to selected button
+    const activeButton = document.querySelector(`[data-tab="${tabName}"]`);
+    activeButton.classList.remove('border-transparent', 'text-gray-500');
+    activeButton.classList.add('border-brand-amber', 'text-brand-amber');
+}
+</script>
+{% endblock %}

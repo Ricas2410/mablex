@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Server Error - {{ site_settings.site_name|default:'Mablex Store' }}{% endblock %}
+
+{% block content %}
+<div class="min-h-[60vh] flex items-center justify-center py-12 px-4">
+    <div class="text-center">
+        <h1 class="text-9xl font-bold text-gray-300">500</h1>
+        <h2 class="text-3xl font-bold text-brand-dark mt-4">Server Error</h2>
+        <p class="text-gray-600 mt-4 max-w-md mx-auto">
+            Something went wrong on our end. Please try again later or contact support if the problem persists.
+        </p>
+        <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="{% url 'shop:home' %}" class="bg-brand-amber text-white px-8 py-3 rounded-lg font-semibold hover:bg-amber-600 transition">
+                Go Home
+            </a>
+            <a href="{% url 'shop:contact' %}" class="border border-gray-300 text-gray-700 px-8 py-3 rounded-lg font-medium hover:bg-gray-50 transition">
+                Contact Support
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

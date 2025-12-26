@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us - Mablex Store{% endblock %}
+{% block meta_description %}Learn about Mablex Store - Ghana's trusted online store for premium perfumes, beauty products, fashion, and more.{% endblock %}
+{% block meta_keywords %}about mablex store, mablex ghana, online shopping ghana, trusted online store{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="relative bg-gradient-to-r from-brand-dark via-gray-800 to-brand-dark overflow-hidden">
+    <div class="absolute inset-0 opacity-10">
+        <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <defs>
+                <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+                    <path d="M 10 0 L 0 0 0 10" fill="none" stroke="white" stroke-width="0.5"/>
+                </pattern>
+            </defs>
+            <rect width="100" height="100" fill="url(#grid)"/>
+        </svg>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-16 md:py-24 relative">
+        <nav class="text-sm mb-6">
+            <ol class="flex items-center space-x-2 text-gray-300">
+                <li><a href="{% url 'shop:home' %}" class="hover:text-white transition">Home</a></li>
+                <li>/</li>
+                <li class="text-brand-amber font-medium">About Us</li>
+            </ol>
+        </nav>
+        <div class="max-w-3xl">
+            <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
+                About <span class="text-brand-amber">Mablex</span> Store
+            </h1>
+            <p class="text-xl text-gray-300 leading-relaxed">
+                Your trusted destination for premium perfumes, beauty essentials, fashion, and lifestyle products in Ghana.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-16">
+    <!-- Stats Section -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 -mt-24 mb-16 relative z-10">
+        <div class="bg-white rounded-2xl shadow-xl p-6 text-center">
+            <div class="text-4xl font-bold text-brand-amber mb-2">1000+</div>
+            <div class="text-gray-600">Products</div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-xl p-6 text-center">
+            <div class="text-4xl font-bold text-brand-amber mb-2">5000+</div>
+            <div class="text-gray-600">Happy Customers</div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-xl p-6 text-center">
+            <div class="text-4xl font-bold text-brand-amber mb-2">16</div>
+            <div class="text-gray-600">Regions Covered</div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-xl p-6 text-center">
+            <div class="text-4xl font-bold text-brand-amber mb-2">24/7</div>
+            <div class="text-gray-600">Customer Support</div>
+        </div>
+    </div>
+
+    <!-- Our Story -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-20">
+        <div>
+            <span class="text-brand-amber font-semibold text-sm uppercase tracking-wider">Our Story</span>
+            <h2 class="text-3xl md:text-4xl font-bold text-brand-dark mt-2 mb-6">Built for Ghanaians, By Ghanaians</h2>
+            <p class="text-gray-600 leading-relaxed mb-6">
+                Mablex Store was founded with a simple mission: to make quality products accessible to everyone in Ghana. 
+                We noticed that many Ghanaians struggled to find authentic, premium products at fair prices, and we set out to change that.
+            </p>
+            <p class="text-gray-600 leading-relaxed mb-6">
+                Today, we've grown into a trusted online destination serving thousands of customers across all 16 regions. 
+                Our commitment to authenticity, fast delivery, and exceptional customer service has made us a household name.
+            </p>
+            <div class="flex flex-wrap gap-4">
+                <a href="{% url 'shop:shop' %}" class="inline-flex items-center gap-2 bg-brand-amber text-white px-6 py-3 rounded-xl font-semibold hover:bg-amber-600 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                    </svg>
+                    Start Shopping
+                </a>
+                <a href="{% url 'shop:contact' %}" class="inline-flex items-center gap-2 border-2 border-gray-300 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-50 transition">
+                    Contact Us
+                </a>
+            </div>
+        </div>
+        <div class="relative">
+            <div class="aspect-square bg-gradient-to-br from-brand-amber/20 to-brand-amber/5 rounded-3xl overflow-hidden flex items-center justify-center">
+                <div class="text-center p-8">
+                    <span class="text-8xl font-bold text-brand-amber">M</span>
+                    <p class="text-2xl font-bold text-brand-dark mt-4">Mablex Store</p>
+                    <p class="text-gray-500">Est. 2023</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Why Choose Us -->
+    <div class="mb-20">
+        <div class="text-center mb-12">
+            <span class="text-brand-amber font-semibold text-sm uppercase tracking-wider">Why Mablex</span>
+            <h2 class="text-3xl md:text-4xl font-bold text-brand-dark mt-2">Why Customers Love Us</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 hover:shadow-lg transition group">
+                <div class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition">
+                    <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-3">100% Authentic</h3>
+                <p class="text-gray-600">Every product is genuine and sourced from authorized distributors.</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 hover:shadow-lg transition group">
+                <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition">
+                    <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-3">Fast Delivery</h3>
+                <p class="text-gray-600">1-2 days in Accra, 3-7 days nationwide. Track your order in real-time.</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 hover:shadow-lg transition group">
+                <div class="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition">
+                    <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-3">Secure Payments</h3>
+                <p class="text-gray-600">Pay safely with Mobile Money or card via Paystack's secure platform.</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 hover:shadow-lg transition group">
+                <div class="w-16 h-16 bg-amber-100 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition">
+                    <svg class="w-8 h-8 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-3">Easy Returns</h3>
+                <p class="text-gray-600">Not satisfied? Return within 7 days for a full refund or exchange.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="bg-gradient-to-r from-brand-dark to-gray-800 rounded-3xl p-12 text-center text-white">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Ready to Experience the Difference?</h2>
+        <p class="text-gray-300 text-lg mb-8 max-w-2xl mx-auto">
+            Join thousands of satisfied customers shopping with Mablex Store. Quality products, fair prices, and exceptional service await you.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="{% url 'shop:shop' %}" class="inline-flex items-center justify-center gap-2 bg-brand-amber text-white px-8 py-4 rounded-xl font-bold text-lg hover:bg-amber-600 transition shadow-lg">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                </svg>
+                Shop Now
+            </a>
+            <a href="{% url 'shop:contact' %}" class="inline-flex items-center justify-center gap-2 bg-white/10 backdrop-blur text-white px-8 py-4 rounded-xl font-bold text-lg hover:bg-white/20 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+                Get in Touch
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

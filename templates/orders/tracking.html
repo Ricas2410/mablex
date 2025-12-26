@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Track Your Order - Mablex Store{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-12 py-12">
+    <h1 class="text-3xl font-bold text-brand-dark mb-8 text-center">Track Your Order</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Order Search Form -->
+        <div>
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-brand-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    Search Order
+                </h2>
+                <form method="POST" action="{% url 'orders:tracking' %}">
+                    {% csrf_token %}
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Order Number</label>
+                            <input type="text" name="order_number" required placeholder="e.g. MBX-20241201-1234"
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        </div>
+                        {% if not user.is_authenticated %}
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                            <input type="email" name="email" placeholder="Email used for order"
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        </div>
+                        {% endif %}
+                        <button type="submit" class="w-full bg-brand-amber text-white py-3 px-6 rounded-lg font-semibold hover:bg-amber-600 transition">
+                            Track Order
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            {% if error %}
+            <div class="bg-red-100 text-red-800 p-4 rounded-lg mb-6">
+                {{ error }}
+            </div>
+            {% endif %}
+            
+            {% if order %}
+            <!-- Search Result -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h3 class="text-sm font-medium text-gray-500 mb-4">Search Result</h3>
+                <div class="flex justify-between items-center border-b border-gray-200 pb-4 mb-4">
+                    <div>
+                        <p class="text-sm text-gray-500">Order Number</p>
+                        <p class="text-xl font-bold text-brand-dark">{{ order.order_number }}</p>
+                    </div>
+                    <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full
+                        {% if order.status == 'delivered' %}bg-green-100 text-green-800
+                        {% elif order.status == 'shipped' %}bg-blue-100 text-blue-800
+                        {% elif order.status == 'processing' %}bg-purple-100 text-purple-800
+                        {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="space-y-3 mb-6">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500">Order Date:</span>
+                        <span class="text-gray-900">{{ order.created_at|date:"F d, Y" }}</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500">Payment Status:</span>
+                        <span class="{% if order.payment_status == 'paid' %}text-green-600{% else %}text-yellow-600{% endif %}">
+                            {{ order.get_payment_status_display }}
+                        </span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500">Shipping To:</span>
+                        <span class="text-gray-900">{{ order.shipping_city }}, {{ order.shipping_region }}</span>
+                    </div>
+                </div>
+
+                <a href="{% url 'orders:tracking_detail' order_number=order.order_number %}" 
+                   class="block w-full text-center bg-brand-dark text-white py-3 px-6 rounded-lg font-semibold hover:bg-black transition">
+                    View Full Details
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- User's Order History (Logged-in users only) -->
+        <div>
+            {% if user.is_authenticated %}
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-brand-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                    Your Recent Orders
+                </h2>
+                
+                {% if user_orders %}
+                <div class="space-y-4">
+                    {% for user_order in user_orders %}
+                    <div class="border border-gray-200 rounded-lg p-4 hover:border-brand-amber/50 hover:bg-amber-50/30 transition">
+                        <div class="flex items-start justify-between mb-2">
+                            <div>
+                                <p class="font-semibold text-gray-900">{{ user_order.order_number }}</p>
+                                <p class="text-sm text-gray-500">{{ user_order.created_at|date:"M d, Y" }}</p>
+                            </div>
+                            <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-full
+                                {% if user_order.status == 'delivered' %}bg-green-100 text-green-800
+                                {% elif user_order.status == 'shipped' %}bg-blue-100 text-blue-800
+                                {% elif user_order.status == 'processing' %}bg-purple-100 text-purple-800
+                                {% elif user_order.status == 'cancelled' %}bg-red-100 text-red-800
+                                {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                {{ user_order.get_status_display }}
+                            </span>
+                        </div>
+                        
+                        <!-- Order Items Preview -->
+                        <div class="flex items-center gap-2 mb-3">
+                            {% for item in user_order.items.all|slice:":3" %}
+                            <div class="w-10 h-10 bg-gray-100 rounded overflow-hidden">
+                                {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                            {% if user_order.items.count > 3 %}
+                            <span class="text-xs text-gray-500">+{{ user_order.items.count|add:"-3" }} more</span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-semibold text-brand-dark">GH₵{{ user_order.total }}</span>
+                            <a href="{% url 'orders:tracking_detail' order_number=user_order.order_number %}" 
+                               class="text-sm text-brand-amber hover:text-amber-600 font-medium">
+                                Track Order →
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                {% if user_orders.count > 5 %}
+                <a href="{% url 'accounts:order_history' %}" class="block text-center text-brand-amber hover:text-amber-600 font-medium mt-4">
+                    View All Orders
+                </a>
+                {% endif %}
+                {% else %}
+                <div class="text-center py-8">
+                    <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                    </svg>
+                    <p class="text-gray-500">No orders yet</p>
+                    <a href="{% url 'shop:shop' %}" class="text-brand-amber hover:text-amber-600 text-sm font-medium mt-2 inline-block">
+                        Start Shopping
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="bg-gradient-to-br from-brand-amber/10 to-orange-100 rounded-xl p-6 text-center">
+                <svg class="w-16 h-16 text-brand-amber mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Sign in for easier tracking</h3>
+                <p class="text-gray-600 text-sm mb-4">Log in to view all your orders in one place and track them easily.</p>
+                <a href="{% url 'account_login' %}?next={{ request.path }}" 
+                   class="inline-block bg-brand-amber text-white py-2 px-6 rounded-lg font-semibold hover:bg-amber-600 transition">
+                    Sign In
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

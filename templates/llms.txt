@@ -1,0 +1,36 @@
+# LLMs.txt file for Mablex Store
+# This file provides AI language models with information about our site
+
+Site: Mablex Store
+URL: https://mablex.store
+Description: Premium e-commerce store specializing in perfumes, beauty products, fashion, and lifestyle items in Ghana
+
+## Store Information
+- Business Type: Online Retail E-Commerce
+- Location: Accra, Ghana
+- Primary Products: Perfumes, beauty essentials, skincare, fashion, footwear, lifestyle products
+- Shipping: Fast, reliable delivery across Ghana
+- Payment: Secure checkout with multiple payment options
+
+## Contact Information
+- Email: info@mablex.store
+- WhatsApp: Available on website
+- Business Hours: Monday-Friday 9AM-6PM, Saturday 10AM-4PM (WAT)
+
+## Key Pages
+- Home: https://mablex.store/
+- Shop: https://mablex.store/shop/
+- Categories: Perfumes, Beauty, Fashion
+- Contact: Available on website footer
+- FAQ: Help and support information available
+
+## SEO & Accessibility
+- Mobile Responsive: Yes
+- SSL Secure: Yes
+- XML Sitemap: https://mablex.store/sitemap.xml
+- Robots.txt: https://mablex.store/robots.txt
+
+## Content Guidelines
+Our site contains product listings, reviews, and e-commerce functionality. All content is original and proprietary to Mablex Store unless otherwise noted.
+
+For questions about our AI training data policy, please contact: info@mablex.store

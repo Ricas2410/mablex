@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ brand.name }} Products - Mablex Store{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-8">
+    <!-- Breadcrumb -->
+    <nav class="text-sm mb-6">
+        <ol class="flex items-center space-x-2">
+            <li><a href="{% url 'shop:home' %}" class="text-gray-500 hover:text-brand-dark">Home</a></li>
+            <li class="text-gray-400">/</li>
+            <li><a href="{% url 'shop:shop' %}" class="text-gray-500 hover:text-brand-dark">Shop</a></li>
+            <li class="text-gray-400">/</li>
+            <li class="text-brand-dark font-medium">{{ brand.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Brand Header -->
+    <div class="mb-8">
+        <div class="flex items-center gap-4 mb-4">
+            {% if brand.logo %}
+            <img src="{{ brand.logo.url }}" alt="{{ brand.name }}" class="w-16 h-16 object-contain">
+            {% endif %}
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-brand-dark">{{ brand.name }}</h1>
+                <p class="text-gray-600">{{ products.paginator.count }} products</p>
+            </div>
+        </div>
+        {% if brand.description %}
+        <p class="text-gray-600 max-w-3xl">{{ brand.description }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Products Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+        {% for product in products %}
+        {% include 'shop/includes/product_card.html' with product=product %}
+        {% empty %}
+        <div class="col-span-full text-center py-16">
+            <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+            </svg>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No products found</h3>
+            <p class="text-gray-500">Check back soon for new products from {{ brand.name }}.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% include 'includes/pagination.html' %}
+</div>
+{% endblock %}

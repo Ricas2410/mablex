@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}My Account - Mablex Store{% endblock %}
+{% block meta_description %}Manage your Mablex Store account - view orders, wishlist, addresses, and profile settings.{% endblock %}
+
+{% block content %}
+<div class="bg-gradient-to-b from-gray-50 to-white min-h-screen">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-8">
+        <!-- Breadcrumb -->
+        <nav class="text-sm mb-6">
+            <ol class="flex items-center space-x-2">
+                <li><a href="{% url 'shop:home' %}" class="text-gray-500 hover:text-brand-dark">Home</a></li>
+                <li class="text-gray-400">/</li>
+                <li class="text-brand-dark font-medium">My Account</li>
+            </ol>
+        </nav>
+
+        <!-- Welcome Header -->
+        <div class="bg-gradient-to-r from-brand-dark to-gray-800 rounded-2xl p-8 mb-8 text-white">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 bg-brand-amber rounded-full flex items-center justify-center text-2xl font-bold">
+                        {{ user.first_name.0|upper }}{{ user.last_name.0|upper }}
+                    </div>
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold">Welcome back, {{ user.first_name }}!</h1>
+                        <p class="text-gray-300">{{ user.email }}</p>
+                    </div>
+                </div>
+                <a href="{% url 'shop:shop' %}" class="inline-flex items-center gap-2 bg-brand-amber text-white px-6 py-3 rounded-xl font-semibold hover:bg-amber-600 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                    </svg>
+                    Continue Shopping
+                </a>
+            </div>
+        </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <!-- Sidebar -->
+        {% include 'accounts/includes/sidebar.html' with active='dashboard' %}
+
+        <!-- Main Content -->
+        <div class="lg:col-span-3 space-y-6">
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <a href="{% url 'accounts:order_list' %}" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md hover:border-brand-amber transition group">
+                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                        </svg>
+                    </div>
+                    <p class="text-2xl font-bold text-brand-dark">{{ total_orders|default:0 }}</p>
+                    <p class="text-sm text-gray-500">Total Orders</p>
+                </a>
+                <a href="{% url 'accounts:wishlist' %}" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md hover:border-brand-amber transition group">
+                    <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition">
+                        <svg class="w-6 h-6 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                    <p class="text-2xl font-bold text-brand-dark">{{ wishlist_count|default:0 }}</p>
+                    <p class="text-sm text-gray-500">Wishlist Items</p>
+                </a>
+                <a href="{% url 'accounts:address_list' %}" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md hover:border-brand-amber transition group">
+                    <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </div>
+                    <p class="text-2xl font-bold text-brand-dark">{{ addresses_count|default:0 }}</p>
+                    <p class="text-sm text-gray-500">Addresses</p>
+                </a>
+                <a href="{% url 'cart:cart' %}" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md hover:border-brand-amber transition group">
+                    <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition">
+                        <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                    </div>
+                    <p class="text-2xl font-bold text-brand-dark">{{ cart_items_count|default:0 }}</p>
+                    <p class="text-sm text-gray-500">Cart Items</p>
+                </a>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                    <h3 class="font-semibold text-gray-900">Recent Orders</h3>
+                    <a href="{% url 'accounts:order_list' %}" class="text-sm text-brand-amber hover:underline">View All</a>
+                </div>
+                {% if recent_orders %}
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Order</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            {% for order in recent_orders %}
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4">
+                                    <a href="{% url 'accounts:order_detail' order_number=order.order_number %}" class="text-brand-amber hover:underline font-medium">
+                                        {{ order.order_number }}
+                                    </a>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-600">{{ order.created_at|date:"M d, Y" }}</td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full
+                                        {% if order.status == 'delivered' %}bg-green-100 text-green-800
+                                        {% elif order.status == 'shipped' %}bg-blue-100 text-blue-800
+                                        {% elif order.status == 'processing' %}bg-purple-100 text-purple-800
+                                        {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-right text-sm font-medium">GH&#8373;{{ order.total }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="px-6 py-8 text-center text-gray-500">
+                    <p>No orders yet.</p>
+                    <a href="{% url 'shop:shop' %}" class="text-brand-amber hover:underline">Start shopping</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+{% endblock %}

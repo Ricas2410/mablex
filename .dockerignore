@@ -1,0 +1,38 @@
+
+# Valid comments
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+
+# Environment
+.env
+venv/
+.venv/
+env/
+
+# Database
+db.sqlite3
+*.sqlite3
+
+# Git
+.git
+.gitignore
+
+# Deployment
+fly.toml
+Dockerfile
+.dockerignore
+.fly/
+
+# Static/Media
+staticfiles/
+media/
+
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log

@@ -1,0 +1,122 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Manage Rewards - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Loyalty Rewards</h1>
+            <p class="text-gray-500 mt-1">Create and manage rewards that users can redeem with their loyalty points</p>
+        </div>
+        <div class="flex gap-3">
+            <a href="{% url 'dashboard:reward_dashboard' %}" class="text-blue-600 hover:text-blue-800">← Back</a>
+            <a href="{% url 'dashboard:create_reward_product' %}" class="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+                + Create New Reward
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="bg-white rounded-lg shadow p-4">
+        <form method="get" class="flex gap-4 flex-wrap">
+            <div class="flex-1 min-w-48">
+                <input type="text" name="q" placeholder="Search rewards..." value="{{ request.GET.q }}" 
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            </div>
+            <select name="status" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <option value="">All Statuses</option>
+                <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+            <button type="submit" class="px-6 py-2 bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700">
+                Filter
+            </button>
+        </form>
+    </div>
+
+    <!-- Rewards Grid / Table -->
+    {% if products %}
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <table class="w-full">
+            <thead class="bg-gray-50 border-b">
+                <tr>
+                    <th class="px-6 py-3 text-left text-sm font-bold text-gray-900">Reward Name</th>
+                    <th class="px-6 py-3 text-left text-sm font-bold text-gray-900">Points Required</th>
+                    <th class="px-6 py-3 text-left text-sm font-bold text-gray-900">Reward Value</th>
+                    <th class="px-6 py-3 text-left text-sm font-bold text-gray-900">Redeemed</th>
+                    <th class="px-6 py-3 text-left text-sm font-bold text-gray-900">Status</th>
+                    <th class="px-6 py-3 text-left text-sm font-bold text-gray-900">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                {% for product in products %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-medium text-gray-900">{{ product.name }}</div>
+                        <div class="text-sm text-gray-500">{{ product.description|truncatewords:15 }}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-bold text-gray-900">{{ product.points_required }} pts</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-bold text-green-600">GH₵{{ product.voucher_amount }}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm text-gray-900">
+                            {% if product.max_redemptions %}
+                                <span class="text-orange-600">{{ product.redeemed_count }}/{{ product.max_redemptions }}</span>
+                            {% else %}
+                                <span>{{ product.redeemed_count }}</span> <span class="text-gray-500">(∞)</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if product.is_active %}
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                Active
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                Inactive
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4">
+
+                        <div class="flex gap-2">
+                            <a href="{% url 'dashboard:edit_reward_product' product.id %}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                Edit
+                            </a>
+                            <button type="button" onclick="deleteProduct({{ product.id }}, '{{ product.name|escapejs }}')" class="text-red-600 hover:text-red-800 text-sm font-medium">
+                                Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="bg-white rounded-lg shadow p-8 text-center">
+        <div class="text-gray-500">
+            <p class="text-lg font-medium mb-2">No reward products found</p>
+            <p class="text-sm mb-4">Start by creating your first reward product for users to redeem</p>
+            <a href="{% url 'dashboard:create_reward_product' %}" class="inline-block px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+                Create First Product
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function deleteProduct(productId, productName) {
+    if (confirm(`Are you sure you want to delete "${productName}"? This action cannot be undone.`)) {
+        window.location.href = `{% url 'dashboard:delete_reward_product' 0 %}`.replace('0', productId);
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Order - Mablex Store Admin</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f3f4f6;">
+    <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; margin: 0 auto; background-color: #ffffff;">
+        <!-- Header -->
+        <tr>
+            <td style="background-color: #111827; padding: 20px 30px;">
+                <table width="100%" cellpadding="0" cellspacing="0">
+                    <tr>
+                        <td>
+                            <h1 style="color: #ffffff; margin: 0; font-size: 24px;">
+                                Mablex<span style="color: #F59E0B;">Admin</span>
+                            </h1>
+                        </td>
+                        <td style="text-align: right;">
+                            <span style="background-color: #10B981; color: #ffffff; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;">
+                                NEW ORDER
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        
+        <!-- Content -->
+        <tr>
+            <td style="padding: 30px;">
+                <h2 style="color: #111827; margin: 0 0 20px 0; font-size: 20px;">
+                    New Order Received!
+                </h2>
+                
+                <!-- Order Info -->
+                <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #fef3c7; border-radius: 8px; margin-bottom: 20px;">
+                    <tr>
+                        <td style="padding: 20px;">
+                            <table width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td>
+                                        <p style="margin: 0; color: #92400e; font-weight: bold; font-size: 18px;">{{ order.order_number }}</p>
+                                        <p style="margin: 5px 0 0 0; color: #92400e;">{{ order.created_at|date:"F d, Y H:i" }}</p>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <p style="margin: 0; color: #92400e; font-weight: bold; font-size: 24px;">GH₵{{ order.total }}</p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Customer Details -->
+                <h3 style="color: #111827; margin: 0 0 15px 0; font-size: 16px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px;">Customer Details</h3>
+                <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 20px;">
+                    <tr>
+                        <td style="padding: 5px 0; color: #6B7280; width: 120px;">Name:</td>
+                        <td style="padding: 5px 0; color: #111827; font-weight: 500;">{{ order.get_full_name }}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 5px 0; color: #6B7280;">Email:</td>
+                        <td style="padding: 5px 0; color: #111827;">{{ order.email }}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 5px 0; color: #6B7280;">Phone:</td>
+                        <td style="padding: 5px 0; color: #111827;">{{ order.phone }}</td>
+                    </tr>
+                </table>
+
+                <!-- Shipping Address -->
+                <h3 style="color: #111827; margin: 0 0 15px 0; font-size: 16px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px;">Shipping Address</h3>
+                <p style="color: #111827; line-height: 1.6; margin: 0 0 20px 0;">
+                    {{ order.shipping_address_line_1 }}<br>
+                    {% if order.shipping_address_line_2 %}{{ order.shipping_address_line_2 }}<br>{% endif %}
+                    {{ order.shipping_city }}, {{ order.shipping_region }}<br>
+                    {{ order.shipping_country }}
+                </p>
+
+                <!-- Order Items -->
+                <h3 style="color: #111827; margin: 0 0 15px 0; font-size: 16px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px;">Order Items</h3>
+                <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 20px;">
+                    <tr style="background-color: #f9fafb;">
+                        <th style="padding: 10px; text-align: left; color: #6B7280; font-size: 12px; text-transform: uppercase;">Product</th>
+                        <th style="padding: 10px; text-align: center; color: #6B7280; font-size: 12px; text-transform: uppercase;">Qty</th>
+                        <th style="padding: 10px; text-align: right; color: #6B7280; font-size: 12px; text-transform: uppercase;">Price</th>
+                    </tr>
+                    {% for item in order.items.all %}
+                    <tr style="border-bottom: 1px solid #e5e7eb;">
+                        <td style="padding: 12px 10px;">
+                            <p style="margin: 0; color: #111827; font-weight: 500;">{{ item.product_name }}</p>
+                            {% if item.variation_info %}
+                            <p style="margin: 3px 0 0 0; color: #6B7280; font-size: 12px;">{{ item.variation_info }}</p>
+                            {% endif %}
+                            <p style="margin: 3px 0 0 0; color: #9CA3AF; font-size: 12px;">SKU: {{ item.product_sku }}</p>
+                        </td>
+                        <td style="padding: 12px 10px; text-align: center; color: #111827;">{{ item.quantity }}</td>
+                        <td style="padding: 12px 10px; text-align: right; color: #111827; font-weight: 500;">GH₵{{ item.total_price }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+
+                <!-- Order Summary -->
+                <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f9fafb; border-radius: 8px;">
+                    <tr>
+                        <td style="padding: 15px;">
+                            <table width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td style="padding: 5px 0; color: #6B7280;">Subtotal:</td>
+                                    <td style="padding: 5px 0; text-align: right; color: #111827;">GH₵{{ order.subtotal }}</td>
+                                </tr>
+                                {% if order.discount %}
+                                <tr>
+                                    <td style="padding: 5px 0; color: #10B981;">Discount ({{ order.coupon.code }}):</td>
+                                    <td style="padding: 5px 0; text-align: right; color: #10B981;">-GH₵{{ order.discount }}</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <td style="padding: 5px 0; color: #6B7280;">Shipping:</td>
+                                    <td style="padding: 5px 0; text-align: right; color: #111827;">GH₵{{ order.shipping_cost }}</td>
+                                </tr>
+                                <tr style="border-top: 2px solid #e5e7eb;">
+                                    <td style="padding: 10px 0 0 0; color: #111827; font-weight: bold; font-size: 16px;">Total:</td>
+                                    <td style="padding: 10px 0 0 0; text-align: right; color: #111827; font-weight: bold; font-size: 16px;">GH₵{{ order.total }}</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Payment Info -->
+                <table width="100%" cellpadding="0" cellspacing="0" style="margin-top: 20px;">
+                    <tr>
+                        <td style="padding: 5px 0; color: #6B7280;">Payment Method:</td>
+                        <td style="padding: 5px 0; text-align: right; color: #111827;">{{ order.get_payment_method_display }}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 5px 0; color: #6B7280;">Payment Status:</td>
+                        <td style="padding: 5px 0; text-align: right;">
+                            <span style="background-color: {% if order.payment_status == 'paid' %}#d1fae5{% else %}#fef3c7{% endif %}; color: {% if order.payment_status == 'paid' %}#065f46{% else %}#92400e{% endif %}; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">
+                                {{ order.get_payment_status_display|upper }}
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+
+                {% if order.customer_notes %}
+                <!-- Customer Notes -->
+                <h3 style="color: #111827; margin: 20px 0 10px 0; font-size: 16px;">Customer Notes</h3>
+                <p style="background-color: #f9fafb; padding: 15px; border-radius: 8px; color: #6B7280; margin: 0;">
+                    {{ order.customer_notes }}
+                </p>
+                {% endif %}
+
+                <!-- Action Button -->
+                <table width="100%" cellpadding="0" cellspacing="0" style="margin-top: 30px;">
+                    <tr>
+                        <td style="text-align: center;">
+                            <a href="#" style="display: inline-block; background-color: #111827; color: #ffffff; text-decoration: none; padding: 12px 25px; border-radius: 8px; font-weight: bold;">
+                                View Order in Dashboard
+                            </a>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        
+        <!-- Footer -->
+        <tr>
+            <td style="background-color: #111827; padding: 20px; text-align: center;">
+                <p style="margin: 0; color: #9CA3AF; font-size: 12px;">
+                    This is an automated notification from Mablex Store Admin System.
+                </p>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

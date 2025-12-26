@@ -1,0 +1,82 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Coupons{% endblock %}
+{% block page_title %}Coupons{% endblock %}
+
+{% block content %}
+<div class="flex justify-end mb-6">
+    <a href="{% url 'dashboard:coupon_add' %}" class="bg-brand-amber text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+        Add Coupon
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Code</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discount</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Usage</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Valid Until</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            {% for coupon in coupons %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 font-mono font-medium text-gray-900">{{ coupon.code }}</td>
+                <td class="px-6 py-4 text-sm text-gray-600">
+                    {% if coupon.discount_type == 'percentage' %}
+                    {{ coupon.discount_value }}% off
+                    {% else %}
+                    GH&#8373;{{ coupon.discount_value }} off
+                    {% endif %}
+                    {% if coupon.minimum_order_amount %}
+                    <span class="text-xs text-gray-400 block">Min: GH&#8373;{{ coupon.minimum_order_amount }}</span>
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-600">
+                    {{ coupon.usage_count }} / {{ coupon.usage_limit|default:'∞' }}
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-600">
+                    {{ coupon.valid_until|date:"M d, Y" }}
+                </td>
+                <td class="px-6 py-4">
+                    {% if coupon.is_valid %}
+                    <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">Active</span>
+                    {% else %}
+                    <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800">Expired</span>
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4 text-right">
+                    <div class="flex justify-end gap-2">
+                        <a href="{% url 'dashboard:coupon_edit' pk=coupon.pk %}" class="text-brand-amber hover:text-amber-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                        </a>
+                        <form action="{% url 'dashboard:coupon_delete' pk=coupon.pk %}" method="POST" class="inline"
+                              onsubmit="return confirm('Delete this coupon?')">
+                            {% csrf_token %}
+                            <button type="submit" class="text-red-500 hover:text-red-700">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="px-6 py-12 text-center text-gray-500">No coupons found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

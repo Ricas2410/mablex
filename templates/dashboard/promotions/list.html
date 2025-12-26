@@ -1,0 +1,110 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}{{ type_label|default:'Promotions' }}{% endblock %}
+{% block page_title %}{{ type_label|default:'Promotions' }}{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+    <p class="text-gray-500">Manage flash sales, Friday deals, and promotional campaigns</p>
+    <a href="{% url 'dashboard:promotion_add' %}" class="bg-brand-amber text-white px-4 py-2 rounded-lg font-medium hover:bg-amber-600 transition flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+        Add Promotion
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discount</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Duration</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for promo in promotions %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            {% if promo.banner_image %}
+                            <img src="{{ promo.banner_image.url }}" alt="{{ promo.name }}" class="w-12 h-12 rounded-lg object-cover">
+                            {% else %}
+                            <div class="w-12 h-12 rounded-lg flex items-center justify-center" style="background-color: {{ promo.background_color }}20">
+                                <svg class="w-6 h-6" style="color: {{ promo.background_color }}" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/>
+                                </svg>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <p class="font-medium text-gray-900">{{ promo.name }}</p>
+                                <p class="text-xs text-gray-500">{{ promo.products.count }} products, {{ promo.categories.count }} categories</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-800">
+                            {{ promo.get_promotion_type_display }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 font-semibold text-red-600">{{ promo.discount_percentage }}% OFF</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">
+                        <p>{{ promo.start_date|date:"M d, Y" }}</p>
+                        <p class="text-xs text-gray-400">to {{ promo.end_date|date:"M d, Y" }}</p>
+                        {% if promo.is_recurring %}
+                        <span class="text-xs text-blue-600">Recurring</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if promo.is_live %}
+                        <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">Live</span>
+                        {% elif promo.is_active %}
+                        <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-800">Scheduled</span>
+                        {% else %}
+                        <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-600">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end gap-2">
+                            <a href="{% url 'dashboard:promotion_edit' pk=promo.pk %}" class="text-brand-amber hover:text-amber-600" title="Edit">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                </svg>
+                            </a>
+                            <form action="{% url 'dashboard:promotion_delete' pk=promo.pk %}" method="POST" class="inline" onsubmit="return confirm('Delete this promotion?')">
+                                {% csrf_token %}
+                                <button type="submit" class="text-red-500 hover:text-red-700" title="Delete">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                        <div class="flex flex-col items-center">
+                            <svg class="w-12 h-12 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                            <p class="text-lg font-medium text-gray-900 mb-1">No promotions yet</p>
+                            <p class="text-sm mb-4">Create your first promotional campaign</p>
+                            <a href="{% url 'dashboard:promotion_add' %}" class="bg-brand-amber text-white px-4 py-2 rounded-lg font-medium hover:bg-amber-600 transition">
+                                Add Promotion
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}Returns & Refunds - Mablex Store{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-12 py-12">
+    <!-- Breadcrumb -->
+    <nav class="text-sm mb-6">
+        <ol class="flex items-center space-x-2">
+            <li><a href="{% url 'shop:home' %}" class="text-gray-500 hover:text-brand-dark">Home</a></li>
+            <li class="text-gray-400">/</li>
+            <li class="text-brand-dark font-medium">Returns & Refunds</li>
+        </ol>
+    </nav>
+
+    <div class="bg-white rounded-2xl shadow-sm p-8 md:p-12">
+        <h1 class="text-3xl font-bold text-brand-dark mb-8">Returns & Refunds Policy</h1>
+
+        <div class="prose prose-lg max-w-none">
+            {{ site_settings.returns_policy|safe }}
+        </div>
+
+        <div class="prose prose-lg max-w-none" style="display: none;">
+            <!-- Return Policy Overview -->
+            <div class="bg-brand-amber/10 border border-brand-amber/30 rounded-xl p-6 mb-8">
+                <div class="flex items-start gap-4">
+                    <svg class="w-8 h-8 text-brand-amber flex-shrink-0 mt-1" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div>
+                        <h3 class="font-semibold text-brand-dark text-lg mb-2">7-Day Return Policy</h3>
+                        <p class="text-gray-600">We offer a 7-day return policy on most items. If you're not satisfied
+                            with your purchase, you can return it within 7 days of delivery for a full refund or
+                            exchange.</p>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="text-xl font-semibold text-brand-dark mt-8 mb-4">Eligibility for Returns</h2>
+            <p class="text-gray-600 mb-4">To be eligible for a return, the following conditions must be met:</p>
+            <ul class="list-disc list-inside text-gray-600 space-y-2 mb-6">
+                <li>Item must be returned within 7 days of delivery</li>
+                <li>Item must be unused and in its original condition</li>
+                <li>Item must be in original packaging with all tags attached</li>
+                <li>Proof of purchase (receipt or order confirmation) is required</li>
+            </ul>
+
+            <h2 class="text-xl font-semibold text-brand-dark mt-8 mb-4">Non-Returnable Items</h2>
+            <div class="bg-red-50 border border-red-200 rounded-xl p-6 mb-6">
+                <p class="text-red-800 font-medium mb-3">The following items cannot be returned:</p>
+                <ul class="list-disc list-inside text-red-700 space-y-2">
+                    <li>Perfumes and fragrances (once opened)</li>
+                    <li>Body creams and lotions (once opened)</li>
+                    <li>Underwear and intimate apparel</li>
+                    <li>Items marked as "Final Sale" or "Non-Returnable"</li>
+                    <li>Customized or personalized items</li>
+                </ul>
+            </div>
+
+            <h2 class="text-xl font-semibold text-brand-dark mt-8 mb-4">How to Return an Item</h2>
+            <div class="space-y-4">
+                <div class="flex gap-4 items-start">
+                    <div class="w-10 h-10 bg-brand-amber rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="text-white font-bold">1</span>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Contact Us</h3>
+                        <p class="text-gray-600">Email us at <a
+                                href="mailto:{{ site_settings.contact_email|default:'info@mablex.store' }}"
+                                class="text-brand-amber font-semibold hover:underline">{{
+                                site_settings.contact_email|default:'info@mablex.store' }}</a> or call our customer
+                            service with your order number and reason for return.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4 items-start">
+                    <div class="w-10 h-10 bg-brand-amber rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="text-white font-bold">2</span>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Get Return Authorization</h3>
+                        <p class="text-gray-600">Once approved, you'll receive a Return Authorization Number and
+                            instructions on how to send the item back.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4 items-start">
+                    <div class="w-10 h-10 bg-brand-amber rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="text-white font-bold">3</span>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Ship the Item</h3>
+                        <p class="text-gray-600">Pack the item securely and ship it to our return address. Include the
+                            Return Authorization Number in the package.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4 items-start">
+                    <div class="w-10 h-10 bg-brand-amber rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="text-white font-bold">4</span>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Receive Your Refund</h3>
+                        <p class="text-gray-600">Once we receive and inspect the item, we'll process your refund within
+                            5-7 business days.</p>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="text-xl font-semibold text-brand-dark mt-8 mb-4">Refund Methods</h2>
+            <table class="w-full border-collapse border border-gray-200 rounded-lg overflow-hidden mb-6">
+                <thead class="bg-brand-gray">
+                    <tr>
+                        <th class="text-left px-4 py-3 font-semibold text-gray-700">Original Payment</th>
+                        <th class="text-left px-4 py-3 font-semibold text-gray-700">Refund Method</th>
+                        <th class="text-left px-4 py-3 font-semibold text-gray-700">Processing Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="border-t border-gray-200">
+                        <td class="px-4 py-3 text-gray-600">Mobile Money</td>
+                        <td class="px-4 py-3 text-gray-900">Same Mobile Money number</td>
+                        <td class="px-4 py-3 text-gray-600">3-5 business days</td>
+                    </tr>
+                    <tr class="border-t border-gray-200">
+                        <td class="px-4 py-3 text-gray-600">Card Payment</td>
+                        <td class="px-4 py-3 text-gray-900">Original card used</td>
+                        <td class="px-4 py-3 text-gray-600">5-7 business days</td>
+                    </tr>
+                    <tr class="border-t border-gray-200">
+                        <td class="px-4 py-3 text-gray-600">Bank Transfer</td>
+                        <td class="px-4 py-3 text-gray-900">Bank account</td>
+                        <td class="px-4 py-3 text-gray-600">5-10 business days</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2 class="text-xl font-semibold text-brand-dark mt-8 mb-4">Exchanges</h2>
+            <p class="text-gray-600 mb-4">
+                If you wish to exchange an item for a different size or color, please follow the return process and
+                place a new order for the desired item. This ensures the fastest processing time.
+            </p>
+
+            <h2 class="text-xl font-semibold text-brand-dark mt-8 mb-4">Damaged or Defective Items</h2>
+            <p class="text-gray-600 mb-4">
+                If you receive a damaged or defective item, please contact us immediately with photos of the damage. We
+                will arrange for a free return pickup and send you a replacement at no additional cost.
+            </p>
+
+            <div class="bg-brand-gray rounded-xl p-6 mt-8">
+                <h3 class="font-semibold text-brand-dark mb-3">Need Help?</h3>
+                <p class="text-gray-600 mb-4">Our customer service team is here to help with any return or refund
+                    questions.</p>
+                <a href="{% url 'shop:contact' %}"
+                    class="inline-flex items-center gap-2 bg-brand-amber text-white px-6 py-3 rounded-lg font-medium hover:bg-amber-600 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    Contact Us
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

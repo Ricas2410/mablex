@@ -1,0 +1,30 @@
+{# Delivery Info Card Component #}
+{# Shows delivery costs and free delivery info for a product in a specific zone #}
+{# Usage: {% include "includes/delivery_info_card.html" with product=product zone=zone %} #}
+
+{% if delivery_info %}
+<div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+    <div class="flex items-start gap-3">
+        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+            </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+            <div class="flex items-baseline justify-between gap-2 mb-1">
+                <span class="text-sm font-semibold text-gray-900">Delivery to {{ zone.name }}</span>
+                {% if delivery_info.free_delivery %}
+                <span class="inline-block bg-green-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">FREE</span>
+                {% else %}
+                <span class="text-sm font-bold text-brand-dark">GH₵{{ delivery_info.cost }}</span>
+                {% endif %}
+            </div>
+            <p class="text-xs text-gray-600 mb-2">{{ delivery_info.estimate }}</p>
+            {% if delivery_info.free_delivery %}
+            <p class="text-xs text-green-700 font-medium">✓ Free delivery on orders over GH₵{{ delivery_info.free_delivery_min }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}

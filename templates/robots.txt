@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+
+# Sitemaps
+Sitemap: https://mablex.store/sitemap.xml
+
+# Disallow admin areas
+Disallow: /admin/
+Disallow: /admin-dashboard/
+Disallow: /accounts/
+
+# Disallow cart and checkout for crawlers
+Disallow: /cart/
+Disallow: /checkout/
+
+# Allow static files
+Allow: /static/

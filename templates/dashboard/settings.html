@@ -1,0 +1,1049 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Site Settings{% endblock %}
+{% block page_title %}Site Settings{% endblock %}
+
+{% block content %}
+<div x-data="{ activeTab: 'basic' }" class="space-y-6">
+    <!-- Tabs Navigation -->
+    <div class="bg-white rounded-xl shadow-sm p-2 flex flex-wrap gap-2">
+        <button @click="activeTab = 'basic'" :class="activeTab === 'basic' ? 'bg-brand-amber text-white' : 'text-gray-600 hover:bg-gray-100'" 
+                class="px-4 py-2 rounded-lg font-medium transition">
+            Basic Info
+        </button>
+        <button @click="activeTab = 'contact'" :class="activeTab === 'contact' ? 'bg-brand-amber text-white' : 'text-gray-600 hover:bg-gray-100'" 
+                class="px-4 py-2 rounded-lg font-medium transition">
+            Contact
+        </button>
+        <button @click="activeTab = 'social'" :class="activeTab === 'social' ? 'bg-brand-amber text-white' : 'text-gray-600 hover:bg-gray-100'" 
+                class="px-4 py-2 rounded-lg font-medium transition">
+            Social Media
+        </button>
+        <button @click="activeTab = 'hero'" :class="activeTab === 'hero' ? 'bg-brand-amber text-white' : 'text-gray-600 hover:bg-gray-100'" 
+                class="px-4 py-2 rounded-lg font-medium transition">
+            Hero & Banner
+        </button>
+        <button @click="activeTab = 'shipping'" :class="activeTab === 'shipping' ? 'bg-brand-amber text-white' : 'text-gray-600 hover:bg-gray-100'" 
+                class="px-4 py-2 rounded-lg font-medium transition">
+            Shipping
+        </button>
+        <button @click="activeTab = 'seo'" :class="activeTab === 'seo' ? 'bg-brand-amber text-white' : 'text-gray-600 hover:bg-gray-100'" 
+                class="px-4 py-2 rounded-lg font-medium transition">
+            SEO & Analytics
+        </button>
+        <button @click="activeTab = 'footer'" :class="activeTab === 'footer' ? 'bg-brand-amber text-white' : 'text-gray-600 hover:bg-gray-100'" 
+                class="px-4 py-2 rounded-lg font-medium transition">
+            Footer
+        </button>
+        <button @click="activeTab = 'pwa'" :class="activeTab === 'pwa' ? 'bg-brand-amber text-white' : 'text-gray-600 hover:bg-gray-100'" 
+                class="px-4 py-2 rounded-lg font-medium transition">
+            PWA & App
+        </button>
+        <button @click="activeTab = 'maintenance'" :class="activeTab === 'maintenance' ? 'bg-brand-amber text-white' : 'text-gray-600 hover:bg-gray-100'" 
+                class="px-4 py-2 rounded-lg font-medium transition">
+            Maintenance
+        </button>
+        <button @click="activeTab = 'integrations'" :class="activeTab === 'integrations' ? 'bg-brand-amber text-white' : 'text-gray-600 hover:bg-gray-100'" 
+                class="px-4 py-2 rounded-lg font-medium transition">
+            Integrations
+        </button>
+    </div>
+
+    <!-- Basic Info -->
+    <div x-show="activeTab === 'basic'" x-cloak class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-gray-900">Basic Information</h2>
+                <p class="text-sm text-gray-500">Configure your store's basic details</p>
+            </div>
+        </div>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="basic">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Store Name *</label>
+                    <input type="text" name="site_name" value="{{ settings.site_name }}" required
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tagline</label>
+                    <input type="text" name="site_tagline" value="{{ settings.site_tagline }}"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Site Description (SEO)</label>
+                    <textarea name="site_description" rows="3"
+                              class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">{{ settings.site_description }}</textarea>
+                    <p class="text-xs text-gray-500 mt-1">This appears in search engine results. Keep it under 160 characters.</p>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Keywords (SEO)</label>
+                    <input type="text" name="site_keywords" value="{{ settings.site_keywords }}"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    <p class="text-xs text-gray-500 mt-1">Comma-separated keywords for search engines</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Logo</label>
+                    {% if settings.logo %}
+                    <div class="mb-2">
+                        <img src="{{ settings.logo.url }}" alt="Logo" class="h-12">
+                    </div>
+                    {% endif %}
+                    <input type="file" name="logo" accept="image/*"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Favicon</label>
+                    {% if settings.favicon %}
+                    <div class="mb-2">
+                        <img src="{{ settings.favicon.url }}" alt="Favicon" class="h-8">
+                    </div>
+                    {% endif %}
+                    <input type="file" name="favicon" accept="image/*"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+            </div>
+            <button type="submit" class="mt-6 bg-brand-amber text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition">
+                Save Basic Info
+            </button>
+        </form>
+    </div>
+
+    <!-- Contact Info -->
+    <div x-show="activeTab === 'contact'" x-cloak class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-gray-900">Contact Information</h2>
+                <p class="text-sm text-gray-500">How customers can reach you</p>
+            </div>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="contact">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email Address *</label>
+                    <input type="email" name="contact_email" value="{{ settings.contact_email }}" required
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number *</label>
+                    <input type="tel" name="contact_phone" value="{{ settings.contact_phone }}" required
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Secondary Phone</label>
+                    <input type="tel" name="contact_phone_2" value="{{ settings.contact_phone_2 }}"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">WhatsApp Number</label>
+                    <input type="text" name="whatsapp_number" value="{{ settings.whatsapp_number }}" placeholder="233XXXXXXXXX"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    <p class="text-xs text-gray-500 mt-1">Format: country code + number (no + or spaces)</p>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Business Address</label>
+                    <textarea name="address" rows="2"
+                              class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">{{ settings.address }}</textarea>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Business Hours</label>
+                    <textarea name="business_hours" rows="3"
+                              class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">{{ settings.business_hours }}</textarea>
+                    <p class="text-xs text-gray-500 mt-1">One line per day</p>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Google Maps Embed Code</label>
+                    <textarea name="google_maps_embed" rows="3" placeholder="<iframe src='...'></iframe>"
+                              class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none font-mono text-sm">{{ settings.google_maps_embed }}</textarea>
+                </div>
+            </div>
+            <button type="submit" class="mt-6 bg-brand-amber text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition">
+                Save Contact Info
+            </button>
+        </form>
+    </div>
+
+    <!-- Social Media -->
+    <div x-show="activeTab === 'social'" x-cloak class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-gray-900">Social Media Links</h2>
+                <p class="text-sm text-gray-500">Connect with your customers on social platforms</p>
+            </div>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="social">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Facebook URL</label>
+                    <input type="url" name="facebook_url" value="{{ settings.facebook_url }}" placeholder="https://facebook.com/yourpage"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Instagram URL</label>
+                    <input type="url" name="instagram_url" value="{{ settings.instagram_url }}" placeholder="https://instagram.com/yourpage"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Twitter/X URL</label>
+                    <input type="url" name="twitter_url" value="{{ settings.twitter_url }}" placeholder="https://twitter.com/yourpage"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">TikTok URL</label>
+                    <input type="url" name="tiktok_url" value="{{ settings.tiktok_url }}" placeholder="https://tiktok.com/@yourpage"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">YouTube URL</label>
+                    <input type="url" name="youtube_url" value="{{ settings.youtube_url }}" placeholder="https://youtube.com/@yourpage"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">LinkedIn URL</label>
+                    <input type="url" name="linkedin_url" value="{{ settings.linkedin_url }}" placeholder="https://linkedin.com/company/yourpage"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+            </div>
+            <button type="submit" class="mt-6 bg-brand-amber text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition">
+                Save Social Links
+            </button>
+        </form>
+    </div>
+
+    <!-- Hero Section -->
+    <div x-show="activeTab === 'hero'" x-cloak class="space-y-6">
+        <!-- Hero Settings -->
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-gray-900">Hero Section (Fallback)</h2>
+                    <p class="text-sm text-gray-500">Shown when no banners are active</p>
+                </div>
+            </div>
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="section" value="hero">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Hero Title</label>
+                        <input type="text" name="hero_title" value="{{ settings.hero_title }}"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Hero Subtitle</label>
+                        <textarea name="hero_subtitle" rows="2"
+                                  class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">{{ settings.hero_subtitle }}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Button Text</label>
+                        <input type="text" name="hero_button_text" value="{{ settings.hero_button_text }}"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Button Link</label>
+                        <input type="text" name="hero_button_link" value="{{ settings.hero_button_link }}"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Hero Background Image (Deprecated)</label>
+                        <p class="text-xs text-amber-600 mb-2">This field is deprecated. Use the Hero Images section below for multiple images.</p>
+                        {% if settings.hero_image %}
+                        <div class="mb-2">
+                            <img src="{{ settings.hero_image.url }}" alt="Hero" class="h-32 rounded-lg object-cover">
+                        </div>
+                        {% endif %}
+                        <input type="file" name="hero_image" accept="image/*"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                </div>
+                <button type="submit" class="mt-6 bg-brand-amber text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition">
+                    Save Hero Settings
+                </button>
+            </form>
+        </div>
+
+        <!-- Hero Images (Multiple) -->
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-gray-900">Hero Images (Carousel)</h2>
+                    <p class="text-sm text-gray-500">Add multiple images for the hero section carousel</p>
+                </div>
+            </div>
+            
+            <!-- Existing Hero Images -->
+            {% if settings.hero_images.all %}
+            <div class="space-y-4 mb-6">
+                <h3 class="text-sm font-semibold text-gray-700">Current Hero Images</h3>
+                {% for hero_image in settings.hero_images.all %}
+                <form method="POST" class="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="hero_images">
+                    <input type="hidden" name="edit_hero_id" value="{{ hero_image.id }}">
+                    <div class="flex items-start gap-4">
+                        <div class="w-32 h-20 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
+                            {% if hero_image.image %}
+                            <img src="{{ hero_image.image.url }}" alt="{{ hero_image.title|default:'Hero Image' }}" class="w-full h-full object-cover">
+                            {% endif %}
+                        </div>
+                        <div class="flex-1">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">Title</label>
+                                    <input type="text" name="hero_title" value="{{ hero_image.title }}"
+                                           class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">Subtitle</label>
+                                    <input type="text" name="hero_subtitle" value="{{ hero_image.subtitle }}"
+                                           class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">Button Text</label>
+                                    <input type="text" name="hero_button_text" value="{{ hero_image.button_text }}"
+                                           class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">Button Link</label>
+                                    <input type="text" name="hero_button_link" value="{{ hero_image.button_link }}"
+                                           class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 mt-3">
+                                <label class="flex items-center gap-2">
+                                    <input type="checkbox" name="hero_active" {% if hero_image.is_active %}checked{% endif %}
+                                           class="w-4 h-4 text-brand-amber border-gray-300 rounded">
+                                    <span class="text-sm text-gray-700">Active</span>
+                                </label>
+                                <div class="flex items-center gap-2">
+                                    <label class="text-sm text-gray-600">Order:</label>
+                                    <input type="number" name="hero_order" value="{{ hero_image.order }}" min="0"
+                                           class="w-16 border border-gray-300 rounded px-2 py-1 text-sm">
+                                </div>
+                                <button type="submit" name="update_hero_image" value="{{ hero_image.id }}"
+                                        class="text-xs bg-brand-amber text-white px-3 py-1.5 rounded font-medium hover:bg-amber-600">
+                                    Save
+                                </button>
+                                <button type="submit" name="delete_hero_image" value="{{ hero_image.id }}"
+                                        onclick="return confirm('Delete this hero image?')"
+                                        class="text-xs text-red-600 hover:text-red-700 font-medium">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-8 text-gray-500 mb-6 border border-dashed border-gray-300 rounded-lg">
+                <svg class="w-12 h-12 mx-auto mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <p>No hero images added yet</p>
+                <p class="text-sm mt-1">Add your first hero image below</p>
+            </div>
+            {% endif %}
+            
+            <!-- Add New Hero Image Form -->
+            <form method="POST" enctype="multipart/form-data" class="border-2 border-dashed border-gray-300 rounded-lg p-6">
+                {% csrf_token %}
+                <input type="hidden" name="section" value="hero_images">
+                <h3 class="text-sm font-semibold text-gray-700 mb-4">Add New Hero Image</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Image *</label>
+                        <input type="file" name="new_hero_image" accept="image/*"
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                        <input type="text" name="new_hero_title" placeholder="e.g., Summer Collection"
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Subtitle</label>
+                        <input type="text" name="new_hero_subtitle" placeholder="e.g., Shop the latest styles"
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Order</label>
+                        <input type="number" name="new_hero_order" value="0" min="0"
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Button Text</label>
+                        <input type="text" name="new_hero_button_text" value="Shop Now"
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Button Link</label>
+                        <input type="text" name="new_hero_button_link" value="/shop/"
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center justify-between">
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" name="new_hero_active" checked
+                               class="w-4 h-4 text-brand-amber focus:ring-brand-amber border-gray-300 rounded">
+                        <span class="text-sm text-gray-700">Active</span>
+                    </label>
+                    <button type="submit" class="bg-brand-amber text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition">
+                        Add Hero Image
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Announcement Bar -->
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-gray-900">Announcement Bar</h2>
+                    <p class="text-sm text-gray-500">Top banner for promotions and announcements</p>
+                </div>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="section" value="announcement">
+                <div class="space-y-4">
+                    <label class="flex items-center gap-3">
+                        <input type="checkbox" name="announcement_enabled" {% if settings.announcement_enabled %}checked{% endif %}
+                               class="w-4 h-4 text-brand-amber focus:ring-brand-amber border-gray-300 rounded">
+                        <span class="text-sm text-gray-700">Enable Announcement Bar</span>
+                    </label>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Announcement Text</label>
+                        <input type="text" name="announcement_text" value="{{ settings.announcement_text }}"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Link (optional)</label>
+                            <input type="text" name="announcement_link" value="{{ settings.announcement_link }}"
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Background Color</label>
+                            <input type="color" name="announcement_bg_color" value="{{ settings.announcement_bg_color }}"
+                                   class="w-full h-10 border border-gray-300 rounded-lg cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="mt-6 bg-brand-amber text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition">
+                    Save Announcement Settings
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Shipping Settings -->
+    <div x-show="activeTab === 'shipping'" x-cloak class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-cyan-100 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-gray-900">Shipping & Orders</h2>
+                <p class="text-sm text-gray-500">Configure shipping rates and order settings</p>
+            </div>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="shipping">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Default Shipping Cost (GH₵)</label>
+                    <input type="number" name="default_shipping_cost" value="{{ settings.default_shipping_cost }}" min="0" step="0.01"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Free Shipping Threshold (GH₵)</label>
+                    <input type="number" name="free_shipping_threshold" value="{{ settings.free_shipping_threshold }}" min="0" step="0.01"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    <p class="text-xs text-gray-500 mt-1">Set to 0 to disable free shipping</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Express Shipping Cost (GH₵)</label>
+                    <input type="number" name="express_shipping_cost" value="{{ settings.express_shipping_cost }}" min="0" step="0.01"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Minimum Order Amount (GH₵)</label>
+                    <input type="number" name="min_order_amount" value="{{ settings.min_order_amount }}" min="0" step="0.01"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Low Stock Threshold</label>
+                    <input type="number" name="low_stock_threshold" value="{{ settings.low_stock_threshold }}" min="1"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    <p class="text-xs text-gray-500 mt-1">Products below this level show "Low Stock" warning</p>
+                </div>
+            </div>
+            <button type="submit" class="mt-6 bg-brand-amber text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition">
+                Save Shipping Settings
+            </button>
+        </form>
+    </div>
+
+    <!-- SEO & Analytics -->
+    <div x-show="activeTab === 'seo'" x-cloak class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-gray-900">SEO & Analytics</h2>
+                <p class="text-sm text-gray-500">Optimize for search engines and track visitors</p>
+            </div>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="seo">
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Canonical Domain</label>
+                    <input type="url" name="canonical_domain" value="{{ settings.canonical_domain }}" placeholder="https://mablex.store"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    <p class="text-xs text-gray-500 mt-1">Your primary domain for SEO (without trailing slash)</p>
+                </div>
+                <label class="flex items-center gap-3">
+                    <input type="checkbox" name="robots_index" {% if settings.robots_index %}checked{% endif %}
+                           class="w-4 h-4 text-brand-amber focus:ring-brand-amber border-gray-300 rounded">
+                    <span class="text-sm text-gray-700">Allow search engines to index this site</span>
+                </label>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Google Analytics ID</label>
+                        <input type="text" name="google_analytics_id" value="{{ settings.google_analytics_id }}" placeholder="G-XXXXXXXXXX"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Facebook Pixel ID</label>
+                        <input type="text" name="facebook_pixel_id" value="{{ settings.facebook_pixel_id }}" placeholder="XXXXXXXXXXXXXXXX"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="mt-6 bg-brand-amber text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition">
+                Save SEO Settings
+            </button>
+        </form>
+    </div>
+
+    <!-- Footer Settings -->
+    <div x-show="activeTab === 'footer'" x-cloak class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-gray-900">Footer Content</h2>
+                <p class="text-sm text-gray-500">Customize footer text and copyright</p>
+            </div>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="footer">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">About Text (Footer)</label>
+                    <textarea name="footer_about" rows="3"
+                              class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">{{ settings.footer_about }}</textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Copyright Text</label>
+                    <input type="text" name="footer_copyright" value="{{ settings.footer_copyright }}"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+            </div>
+            <button type="submit" class="mt-6 bg-brand-amber text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition">
+                Save Footer Settings
+            </button>
+        </form>
+    </div>
+
+    <!-- PWA & App Settings -->
+    <div x-show="activeTab === 'pwa'" x-cloak class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-pink-100 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-gray-900">Progressive Web App (PWA)</h2>
+                <p class="text-sm text-gray-500">Allow users to install your store as an app</p>
+            </div>
+        </div>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="pwa">
+            <div class="space-y-6">
+                <div class="p-4 bg-pink-50 border border-pink-200 rounded-lg">
+                    <label class="flex items-center gap-3">
+                        <input type="checkbox" name="pwa_enabled" {% if settings.pwa_enabled %}checked{% endif %}
+                               class="w-5 h-5 text-pink-600 focus:ring-pink-500 border-gray-300 rounded">
+                        <span class="font-medium text-pink-800">Enable PWA Features</span>
+                    </label>
+                    <p class="text-sm text-pink-700 mt-2">When enabled, users can install your store as an app on their devices.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">App Name</label>
+                        <input type="text" name="pwa_name" value="{{ settings.pwa_name }}"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        <p class="text-xs text-gray-500 mt-1">Full name shown in app stores</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Short Name</label>
+                        <input type="text" name="pwa_short_name" value="{{ settings.pwa_short_name }}" maxlength="20"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        <p class="text-xs text-gray-500 mt-1">Shown on home screen (max 20 chars)</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Theme Color</label>
+                        <div class="flex gap-2">
+                            <input type="color" name="pwa_theme_color" value="{{ settings.pwa_theme_color }}"
+                                   class="w-12 h-10 border border-gray-300 rounded-lg cursor-pointer">
+                            <input type="text" value="{{ settings.pwa_theme_color }}" readonly
+                                   class="flex-1 border border-gray-300 rounded-lg px-4 py-2 bg-gray-50">
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">Browser toolbar color</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Background Color</label>
+                        <div class="flex gap-2">
+                            <input type="color" name="pwa_background_color" value="{{ settings.pwa_background_color }}"
+                                   class="w-12 h-10 border border-gray-300 rounded-lg cursor-pointer">
+                            <input type="text" value="{{ settings.pwa_background_color }}" readonly
+                                   class="flex-1 border border-gray-300 rounded-lg px-4 py-2 bg-gray-50">
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">Splash screen background</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">App Icon (192x192)</label>
+                        {% if settings.pwa_icon_192 %}
+                        <div class="mb-2 flex items-center gap-3">
+                            <img src="{{ settings.pwa_icon_192.url }}" alt="Icon 192" class="w-16 h-16 rounded-lg border">
+                            <span class="text-sm text-green-600">✓ Uploaded</span>
+                        </div>
+                        {% endif %}
+                        <input type="file" name="pwa_icon_192" accept="image/png"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        <p class="text-xs text-gray-500 mt-1">PNG, exactly 192x192 pixels</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">App Icon (512x512)</label>
+                        {% if settings.pwa_icon_512 %}
+                        <div class="mb-2 flex items-center gap-3">
+                            <img src="{{ settings.pwa_icon_512.url }}" alt="Icon 512" class="w-16 h-16 rounded-lg border">
+                            <span class="text-sm text-green-600">✓ Uploaded</span>
+                        </div>
+                        {% endif %}
+                        <input type="file" name="pwa_icon_512" accept="image/png"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        <p class="text-xs text-gray-500 mt-1">PNG, exactly 512x512 pixels</p>
+                    </div>
+                </div>
+                
+                <!-- PWA Features Info -->
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-medium text-gray-900 mb-2">PWA Features Include:</h4>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Install on home screen (mobile & desktop)
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Offline browsing for cached pages
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Fast loading with service worker caching
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            App-like full screen experience
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <button type="submit" class="mt-6 bg-brand-amber text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition">
+                Save PWA Settings
+            </button>
+        </form>
+    </div>
+
+    <!-- Maintenance Mode -->
+    <div x-show="activeTab === 'maintenance'" x-cloak class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-gray-900">Maintenance Mode</h2>
+                <p class="text-sm text-gray-500">Temporarily disable the store for updates</p>
+            </div>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="maintenance">
+            <div class="space-y-4">
+                <div class="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                    <label class="flex items-center gap-3">
+                        <input type="checkbox" name="maintenance_mode" {% if settings.maintenance_mode %}checked{% endif %}
+                               class="w-5 h-5 text-yellow-600 focus:ring-yellow-500 border-gray-300 rounded">
+                        <span class="font-medium text-yellow-800">Enable Maintenance Mode</span>
+                    </label>
+                    <p class="text-sm text-yellow-700 mt-2">When enabled, visitors will see the maintenance message instead of the store.</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Maintenance Message</label>
+                    <textarea name="maintenance_message" rows="3"
+                              class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">{{ settings.maintenance_message }}</textarea>
+                </div>
+            </div>
+            <button type="submit" class="mt-6 bg-brand-amber text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition">
+                Save Maintenance Settings
+            </button>
+        </form>
+    </div>
+
+    <!-- Integrations Testing -->
+    <div x-show="activeTab === 'integrations'" x-cloak class="bg-white rounded-xl shadow-sm p-6" x-data="integrationTests()">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-gray-900">Integration Testing</h2>
+                <p class="text-sm text-gray-500">Test your email and payment configurations</p>
+            </div>
+        </div>
+        
+        <div class="space-y-6">
+            <!-- Email SMTP Test -->
+            <div class="border border-gray-200 rounded-xl p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Email SMTP Configuration</h3>
+                        <p class="text-sm text-gray-500">Send a test email to verify your email settings</p>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-4 mb-4">
+                    <input type="email" x-model="testEmail" placeholder="Enter test email address"
+                           class="flex-1 border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <button @click="testEmailSMTP()" 
+                            :disabled="emailLoading || !testEmail"
+                            class="bg-blue-600 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                        <svg x-show="emailLoading" class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span x-text="emailLoading ? 'Sending...' : 'Send Test Email'"></span>
+                    </button>
+                </div>
+                
+                <!-- Email Result -->
+                <div x-show="emailResult" x-cloak class="rounded-lg p-4" :class="emailSuccess ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'">
+                    <div class="flex items-center gap-2">
+                        <svg x-show="emailSuccess" class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <svg x-show="!emailSuccess" class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span :class="emailSuccess ? 'text-green-800' : 'text-red-800'" class="font-medium" x-text="emailResult"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Paystack Test -->
+            <div class="border border-gray-200 rounded-xl p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Paystack Payment Gateway</h3>
+                        <p class="text-sm text-gray-500">Verify your Paystack API keys are working correctly</p>
+                    </div>
+                </div>
+                
+                <button @click="testPaystack()" 
+                        :disabled="paystackLoading"
+                        class="bg-green-600 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-green-700 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                    <svg x-show="paystackLoading" class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span x-text="paystackLoading ? 'Testing...' : 'Test Paystack Connection'"></span>
+                </button>
+                
+                <!-- Paystack Result -->
+                <div x-show="paystackResult" x-cloak class="mt-4 rounded-lg p-4" :class="paystackSuccess ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'">
+                    <div class="flex items-start gap-2">
+                        <svg x-show="paystackSuccess" class="w-5 h-5 text-green-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <svg x-show="!paystackSuccess" class="w-5 h-5 text-red-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <div>
+                            <span :class="paystackSuccess ? 'text-green-800' : 'text-red-800'" class="font-medium" x-text="paystackResult"></span>
+                            <div x-show="paystackDetails" class="mt-2 text-sm" :class="paystackSuccess ? 'text-green-700' : 'text-red-700'">
+                                <p x-text="paystackDetails"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Cloudinary Test -->
+            <div class="border border-gray-200 rounded-xl p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Cloudinary Media Storage</h3>
+                        <p class="text-sm text-gray-500">Test your Cloudinary configuration for image uploads</p>
+                    </div>
+                </div>
+                
+                <!-- Cloudinary Status -->
+                <div class="mb-4 p-3 rounded-lg {{ cloudinary_configured|yesno:'bg-green-50 border border-green-200,bg-yellow-50 border border-yellow-200' }}">
+                    <div class="flex items-center gap-2">
+                        {% if cloudinary_configured %}
+                        <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span class="text-green-800 font-medium">Cloudinary is configured</span>
+                        {% else %}
+                        <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                        <span class="text-yellow-800 font-medium">Cloudinary not configured - using local storage</span>
+                        {% endif %}
+                    </div>
+                    {% if cloudinary_cloud_name %}
+                    <p class="text-sm text-green-700 mt-1">Cloud Name: <code class="bg-green-100 px-1 rounded">{{ cloudinary_cloud_name }}</code></p>
+                    {% endif %}
+                </div>
+                
+                <form method="POST" enctype="multipart/form-data" action="{% url 'dashboard:test_cloudinary' %}" class="space-y-4">
+                    {% csrf_token %}
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Select Test Image</label>
+                        <input type="file" name="test_image" accept="image/*" required
+                               class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100">
+                    </div>
+                    <button type="submit" 
+                            class="bg-purple-600 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-purple-700 transition flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                        </svg>
+                        Test Upload to Cloudinary
+                    </button>
+                </form>
+                
+                {% if cloudinary_test_result %}
+                <div class="mt-4 rounded-lg p-4 {{ cloudinary_test_result.success|yesno:'bg-green-50 border border-green-200,bg-red-50 border border-red-200' }}">
+                    <div class="flex items-start gap-2">
+                        {% if cloudinary_test_result.success %}
+                        <svg class="w-5 h-5 text-green-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <div>
+                            <span class="text-green-800 font-medium">Upload Successful!</span>
+                            <p class="text-sm text-green-700 mt-1">
+                                URL: <a href="{{ cloudinary_test_result.url }}" target="_blank" class="underline">{{ cloudinary_test_result.url }}</a>
+                            </p>
+                            <div class="mt-2">
+                                <img src="{{ cloudinary_test_result.url }}" alt="Test upload" class="max-w-xs rounded shadow">
+                            </div>
+                        </div>
+                        {% else %}
+                        <svg class="w-5 h-5 text-red-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <div>
+                            <span class="text-red-800 font-medium">Upload Failed</span>
+                            <p class="text-sm text-red-700 mt-1">{{ cloudinary_test_result.error }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Configuration Tips -->
+            <div class="bg-gray-50 rounded-lg p-4">
+                <h4 class="font-medium text-gray-900 mb-3">Configuration Tips</h4>
+                <ul class="text-sm text-gray-600 space-y-2">
+                    <li class="flex items-start gap-2">
+                        <svg class="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span><strong>Email:</strong> Configure EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, and EMAIL_USE_TLS in your environment variables or settings.py</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <svg class="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span><strong>Paystack:</strong> Set PAYSTACK_SECRET_KEY and PAYSTACK_PUBLIC_KEY in your environment variables. Use test keys for testing and live keys for production.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <svg class="w-4 h-4 text-purple-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span><strong>Cloudinary:</strong> Set CLOUDINARY_URL in your environment variables. Format: <code class="bg-gray-200 px-1 rounded">cloudinary://api_key:api_secret@cloud_name</code></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+    function integrationTests() {
+        return {
+            testEmail: '',
+            emailLoading: false,
+            emailResult: '',
+            emailSuccess: false,
+            paystackLoading: false,
+            paystackResult: '',
+            paystackDetails: '',
+            paystackSuccess: false,
+            
+            async testEmailSMTP() {
+                if (!this.testEmail) return;
+                this.emailLoading = true;
+                this.emailResult = '';
+                
+                try {
+                    const formData = new FormData();
+                    formData.append('email', this.testEmail);
+                    formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+                    
+                    const response = await fetch('{% url "dashboard:test_email" %}', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const data = await response.json();
+                    
+                    this.emailSuccess = data.success;
+                    this.emailResult = data.message;
+                } catch (error) {
+                    this.emailSuccess = false;
+                    this.emailResult = 'Network error. Please try again.';
+                }
+                this.emailLoading = false;
+            },
+            
+            async testPaystack() {
+                this.paystackLoading = true;
+                this.paystackResult = '';
+                this.paystackDetails = '';
+                
+                try {
+                    const response = await fetch('{% url "dashboard:test_paystack" %}', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': '{{ csrf_token }}',
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    const data = await response.json();
+                    
+                    this.paystackSuccess = data.success;
+                    this.paystackResult = data.message;
+                    this.paystackDetails = data.details || '';
+                } catch (error) {
+                    this.paystackSuccess = false;
+                    this.paystackResult = 'Network error. Please try again.';
+                }
+                this.paystackLoading = false;
+            }
+        }
+    }
+    </script>
+
+    <!-- Last Updated -->
+    <div class="text-center text-sm text-gray-500">
+        Last updated: {{ settings.updated_at|date:"M d, Y H:i" }}
+    </div>
+</div>
+{% endblock %}

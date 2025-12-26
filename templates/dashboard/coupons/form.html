@@ -1,0 +1,77 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}{% if coupon %}Edit{% else %}Add{% endif %} Coupon{% endblock %}
+{% block page_title %}{% if coupon %}Edit{% else %}Add{% endif %} Coupon{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <form method="POST" action="">
+            {% csrf_token %}
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Coupon Code *</label>
+                    <input type="text" name="code" value="{{ coupon.code|default:'' }}" required
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 uppercase font-mono focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Discount Type *</label>
+                        <select name="discount_type" required
+                                class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                            <option value="percentage" {% if coupon.discount_type == 'percentage' %}selected{% endif %}>Percentage (%)</option>
+                            <option value="fixed" {% if coupon.discount_type == 'fixed' %}selected{% endif %}>Fixed Amount (GH₵)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Discount Value *</label>
+                        <input type="number" name="discount_value" value="{{ coupon.discount_value|default:'' }}" required min="0" step="0.01"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Minimum Order Amount</label>
+                        <input type="number" name="minimum_order_amount" value="{{ coupon.minimum_order_amount|default:'' }}" min="0" step="0.01"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Usage Limit</label>
+                        <input type="number" name="usage_limit" value="{{ coupon.usage_limit|default:'' }}" min="1"
+                               placeholder="Leave empty for unlimited"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Valid From *</label>
+                        <input type="datetime-local" name="valid_from" value="{{ coupon.valid_from|date:'Y-m-d\TH:i'|default:'' }}" required
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Valid Until *</label>
+                        <input type="datetime-local" name="valid_until" value="{{ coupon.valid_until|date:'Y-m-d\TH:i'|default:'' }}" required
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="flex items-center">
+                        <input type="checkbox" name="is_active" {% if coupon.is_active or not coupon %}checked{% endif %}
+                               class="w-4 h-4 text-brand-amber focus:ring-brand-amber border-gray-300 rounded">
+                        <span class="ml-2 text-sm text-gray-700">Active</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="flex gap-4 mt-6">
+                <button type="submit" class="bg-brand-amber text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition">
+                    {% if coupon %}Update{% else %}Create{% endif %} Coupon
+                </button>
+                <a href="{% url 'dashboard:coupon_list' %}" class="border border-gray-300 text-gray-700 px-6 py-2 rounded-lg font-medium hover:bg-gray-50 transition">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

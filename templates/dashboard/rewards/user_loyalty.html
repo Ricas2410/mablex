@@ -1,0 +1,255 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}User Loyalty Details - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">{{ user.get_full_name|default:user.username }}</h1>
+            <p class="text-gray-500 mt-1">{{ user.email }}</p>
+        </div>
+        <a href="{% url 'dashboard:reward_dashboard' %}" class="text-blue-600 hover:text-blue-800">← Back to Dashboard</a>
+    </div>
+
+    <!-- User Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-white rounded-lg shadow p-4">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-sm text-gray-600">Current Points</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ loyalty.points|default:0 }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-4">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-sm text-gray-600">Tier</p>
+                    <p class="text-2xl font-bold">
+                        <span class="inline-block px-2 py-1 rounded text-sm
+                            {% if loyalty.tier == 'bronze' %}bg-orange-100 text-orange-800
+                            {% elif loyalty.tier == 'silver' %}bg-gray-100 text-gray-800
+                            {% elif loyalty.tier == 'gold' %}bg-yellow-100 text-yellow-800
+                            {% elif loyalty.tier == 'platinum' %}bg-purple-100 text-purple-800
+                            {% endif %}">
+                            {{ loyalty.get_tier_display }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-4">
+            <div>
+                <p class="text-sm text-gray-600">Total Earned</p>
+                <p class="text-2xl font-bold text-gray-900">{{ total_earned|default:0 }}</p>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-4">
+            <div>
+                <p class="text-sm text-gray-600">Total Redeemed</p>
+                <p class="text-2xl font-bold text-gray-900">{{ total_redeemed|default:0 }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-bold text-gray-900 mb-4">Quick Actions</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Add Points -->
+            <div>
+                <form method="post" action="{% url 'dashboard:add_user_points' user.id %}" class="space-y-2">
+                    {% csrf_token %}
+                    <label class="block text-sm font-medium text-gray-700">Add Points</label>
+                    <div class="flex gap-2">
+                        <input type="number" name="points" placeholder="Points" min="1" required 
+                               class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700">
+                            Add
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Deduct Points -->
+            <div>
+                <form method="post" action="{% url 'dashboard:deduct_user_points' user.id %}" class="space-y-2">
+                    {% csrf_token %}
+                    <label class="block text-sm font-medium text-gray-700">Deduct Points</label>
+                    <div class="flex gap-2">
+                        <input type="number" name="points" placeholder="Points" min="1" required 
+                               class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700">
+                            Deduct
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Reset Points -->
+            <div>
+                <button onclick="resetPoints()" class="w-full px-4 py-2 bg-orange-600 text-white rounded-lg font-medium hover:bg-orange-700">
+                    Reset All Points
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Referral Information -->
+    {% if referral_code %}
+    <div class="bg-blue-50 rounded-lg shadow p-6 border border-blue-200">
+        <h2 class="text-lg font-bold text-gray-900 mb-4">Referral Information</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <p class="text-sm text-gray-600 mb-2">Referral Code</p>
+                <div class="flex gap-2 items-center">
+                    <code class="flex-1 px-4 py-2 bg-white border border-gray-300 rounded-lg font-mono text-sm">{{ referral_code }}</code>
+                    <button onclick="copyToClipboard('{{ referral_code }}')" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
+                        Copy
+                    </button>
+                </div>
+            </div>
+            <div>
+                <p class="text-sm text-gray-600 mb-2">Referral URL</p>
+                <div class="flex gap-2 items-center">
+                    <code class="flex-1 px-4 py-2 bg-white border border-gray-300 rounded-lg font-mono text-xs break-all">{{ referral_url }}</code>
+                    <button onclick="copyToClipboard('{{ referral_url }}')" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
+                        Copy
+                    </button>
+                </div>
+            </div>
+            <div>
+                <p class="text-sm text-gray-600 mb-1">Active Referrals</p>
+                <p class="text-2xl font-bold text-blue-600">{{ referral_count }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-600 mb-1">Referral Bonus Points Earned</p>
+                <p class="text-2xl font-bold text-green-600">{{ referral_points|default:0 }}</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Loyalty Transactions -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-bold text-gray-900 mb-4">Transaction History</h2>
+        {% if transactions %}
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50 border-b">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-sm font-bold text-gray-900">Date</th>
+                        <th class="px-6 py-3 text-left text-sm font-bold text-gray-900">Type</th>
+                        <th class="px-6 py-3 text-left text-sm font-bold text-gray-900">Description</th>
+                        <th class="px-6 py-3 text-right text-sm font-bold text-gray-900">Points</th>
+                        <th class="px-6 py-3 text-left text-sm font-bold text-gray-900">Balance</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    {% for transaction in transactions %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 text-sm text-gray-600">{{ transaction.created_at|date:'M d, Y H:i' }}</td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex px-2 py-1 rounded text-xs font-medium
+                                {% if transaction.transaction_type == 'earn' %}bg-green-100 text-green-800
+                                {% elif transaction.transaction_type == 'redeem' %}bg-blue-100 text-blue-800
+                                {% elif transaction.transaction_type == 'expire' %}bg-red-100 text-red-800
+                                {% elif transaction.transaction_type == 'adjustment' %}bg-orange-100 text-orange-800
+                                {% endif %}">
+                                {{ transaction.get_transaction_type_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-900">{{ transaction.description }}</td>
+                        <td class="px-6 py-4 text-right text-sm font-medium
+                            {% if transaction.points > 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                            {% if transaction.points > 0 %}+{% endif %}{{ transaction.points }}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600">{{ transaction.balance_after }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-gray-500 text-center py-8">No transaction history yet</p>
+        {% endif %}
+    </div>
+
+    <!-- Redeemed Rewards -->
+    {% if redeemed_coupons %}
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-bold text-gray-900 mb-4">Redeemed Rewards</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for coupon in redeemed_coupons %}
+            <div class="border border-gray-300 rounded-lg p-4">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <h3 class="font-bold text-gray-900">{{ coupon.reward_product.name }}</h3>
+                        <span class="inline-block mt-1 px-2 py-1 rounded text-xs font-medium
+                            {% if coupon.reward_product.reward_type == 'discount' %}bg-blue-100 text-blue-800
+                            {% elif coupon.reward_product.reward_type == 'free_delivery' %}bg-green-100 text-green-800
+                            {% elif coupon.reward_product.reward_type == 'product' %}bg-purple-100 text-purple-800
+                            {% elif coupon.reward_product.reward_type == 'voucher' %}bg-orange-100 text-orange-800
+                            {% endif %}">
+                            {{ coupon.reward_product.get_reward_type_display }}
+                        </span>
+                    </div>
+                    <span class="inline-block px-2 py-1 rounded text-xs font-medium
+                        {% if coupon.status == 'used' %}bg-gray-100 text-gray-800
+                        {% elif coupon.status == 'expired' %}bg-red-100 text-red-800
+                        {% else %}bg-green-100 text-green-800
+                        {% endif %}">
+                        {{ coupon.get_status_display }}
+                    </span>
+                </div>
+                <div class="space-y-1 text-sm">
+                    <p><span class="text-gray-600">Coupon Code:</span> <code class="font-mono font-bold">{{ coupon.coupon_code }}</code></p>
+                    <p><span class="text-gray-600">Redeemed:</span> {{ coupon.redeemed_at|date:'M d, Y' }}</p>
+                    {% if coupon.expires_at %}
+                    <p><span class="text-gray-600">Expires:</span> {{ coupon.expires_at|date:'M d, Y' }}</p>
+                    {% endif %}
+                    {% if coupon.used_at %}
+                    <p><span class="text-gray-600">Used:</span> {{ coupon.used_at|date:'M d, Y H:i' }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        alert('Copied to clipboard!');
+    });
+}
+
+function resetPoints() {
+    if (confirm('Are you sure you want to reset all points for this user? This action cannot be undone.')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{% url "dashboard:add_user_points" user.id %}';
+        
+        const csrfToken = document.querySelector('[name="csrfmiddlewaretoken"]').value;
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'reset_all';
+        input.value = 'true';
+        
+        const csrf = document.createElement('input');
+        csrf.type = 'hidden';
+        csrf.name = 'csrfmiddlewaretoken';
+        csrf.value = csrfToken;
+        
+        form.appendChild(csrf);
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

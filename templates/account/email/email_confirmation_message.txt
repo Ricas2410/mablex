@@ -1,0 +1,14 @@
+{% load i18n %}{% autoescape off %}
+Hello {{ user.first_name|default:user.email }},
+
+You're receiving this email because you signed up for a Mablex Store account.
+
+Please confirm your email address by clicking the link below:
+
+{{ activate_url }}
+
+If you did not create an account, you can ignore this email.
+
+Thanks,
+The Mablex Store Team
+{% endautoescape %}

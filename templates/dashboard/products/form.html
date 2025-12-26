@@ -1,0 +1,1034 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}{% if product %}Edit{% else %}Add{% endif %} Product{% endblock %}
+{% block page_title %}{% if product %}Edit{% else %}Add{% endif %} Product{% endblock %}
+
+{% block extra_css %}
+<!-- Quill Rich Text Editor -->
+<link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+<style>
+    #editor-container .ql-container { min-height: 200px; font-size: 14px; border-radius: 0 0 0.5rem 0.5rem; }
+    #editor-container .ql-editor { min-height: 200px; }
+    #editor-container .ql-toolbar { border-radius: 0.5rem 0.5rem 0 0; background: #f9fafb; }
+</style>
+{% endblock %}
+
+{% block content %}
+<form method="POST" enctype="multipart/form-data" class="space-y-6" x-data="productForm()" x-init="$nextTick(() => init())" id="productForm">
+    {% csrf_token %}
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main Info -->
+        <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Product Information</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Product Name *</label>
+                        <input type="text" name="name" id="productName" value="{% if form_data.name %}{{ form_data.name }}{% elif product.name %}{{ product.name }}{% endif %}" required
+                               @input="generateSKU($event.target.value)"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">SKU * <span class="text-xs text-gray-400">(auto-generated)</span></label>
+                            <input type="text" name="sku" id="productSKU" x-model="sku" value="{% if form_data.sku %}{{ form_data.sku }}{% elif product.sku %}{{ product.sku }}{% endif %}" required readonly
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-gray-50 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Stock *</label>
+                            <input type="number" name="stock" value="{{ product.stock|default:'0' }}" required min="0"
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Short Description</label>
+                        <input type="text" name="short_description" value="{{ product.short_description|default:'' }}" maxlength="200"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none"
+                               placeholder="Brief product summary for listings">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Description * <span class="text-xs text-gray-400">(Rich text editor)</span></label>
+                        <div id="editor-container">
+                            <div id="editor"></div>
+                        </div>
+                        <input type="hidden" name="description" id="descriptionInput">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Pricing</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Price (GH₵) *</label>
+                        <input type="number" name="price" value="{% if form_data.price %}{{ form_data.price }}{% elif product.price %}{{ product.price }}{% endif %}" required min="0" step="0.01"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Compare at Price (GH₵)</label>
+                        <input type="number" name="compare_at_price" value="{% if form_data.compare_at_price %}{{ form_data.compare_at_price }}{% elif product.compare_at_price %}{{ product.compare_at_price }}{% endif %}" min="0" step="0.01"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        <p class="text-xs text-gray-500 mt-1">Original price for sale display</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Media</h2>
+                
+                <!-- Main Product Image -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Main Product Image *</label>
+                    
+                    <!-- Current/Preview Image Container -->
+                    <div id="mainImagePreview" class="mb-3 {% if not product.image %}hidden{% endif %}">
+                        {% if product.image %}
+                        <div class="flex items-center gap-3 relative group" id="mainImageContainer">
+                            <div class="relative">
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}" id="mainImagePreviewImg" class="w-20 h-20 object-cover rounded-lg border">
+                                <button type="button" 
+                                        onclick="event.preventDefault(); event.stopPropagation(); removeMainImage();"
+                                        class="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer hover:bg-red-600 transition-opacity z-10" 
+                                        title="Remove main image">×</button>
+                            </div>
+                            <span class="text-xs text-gray-500" id="mainImageStatus">Current image</span>
+                        </div>
+                        {% else %}
+                        <div class="flex items-center gap-3 relative group" id="mainImageContainer">
+                            <div class="relative">
+                                <img src="" alt="Preview" id="mainImagePreviewImg" class="w-20 h-20 object-cover rounded-lg border">
+                                <button type="button" 
+                                        onclick="event.preventDefault(); event.stopPropagation(); removeMainImage();"
+                                        class="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer hover:bg-red-600 transition-opacity z-10" 
+                                        title="Remove main image">×</button>
+                            </div>
+                            <span class="text-xs text-green-600 font-medium" id="mainImageStatus">New image selected</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <!-- Hidden input to track main image removal -->
+                    <input type="hidden" name="remove_main_image" id="removeMainImageInput" value="">
+                    
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-brand-amber transition cursor-pointer" 
+                         onclick="document.getElementById('mainImage').click()" id="mainImageDropzone">
+                        <svg class="w-10 h-10 text-gray-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <p class="text-sm text-gray-600" id="mainImageText">Click to upload main image</p>
+                        <p class="text-xs text-gray-400 mt-1">PNG, JPG, WEBP up to 5MB</p>
+                    </div>
+                    <input type="file" name="image" id="mainImage" accept="image/*" class="hidden">
+                </div>
+
+                <!-- Additional Images (Multiple) -->
+                <div x-data="galleryUpload()">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Additional Images 
+                        <span class="text-xs text-gray-400">(Gallery - click to add, supports multiple uploads)</span>
+                    </label>
+                    
+                    <!-- Existing Images from DB -->
+                    {% if product.images.exists %}
+                    <div class="flex flex-wrap gap-2 mb-3" id="existingImagesContainer">
+                        {% for img in product.images.all %}
+                        <div class="relative group" id="existing-img-{{ img.id }}">
+                            <img src="{{ img.image.url }}" alt="Gallery" class="w-16 h-16 object-cover rounded-lg border">
+                            <button type="button" 
+                                    onclick="event.preventDefault(); event.stopPropagation(); markImageForDeletion({{ img.id }}, this);"
+                                    class="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer hover:bg-red-600 transition-opacity z-10" 
+                                    title="Remove">×</button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <!-- Hidden input for tracking deletions - always present -->
+                    <input type="hidden" name="delete_images" id="deleteImagesInput" value="">
+                    
+                    <!-- New Images Preview -->
+                    <div id="newImagesPreview" class="flex flex-wrap gap-2 mb-3"></div>
+                    
+                    <!-- Upload Button -->
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-brand-amber transition cursor-pointer"
+                         @click="$refs.galleryInput.click()">
+                        <svg class="w-8 h-8 text-gray-400 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <p class="text-sm text-gray-600">Click to add more images</p>
+                        <p class="text-xs text-gray-400 mt-1">PNG, JPG, WEBP - Add as many as needed</p>
+                    </div>
+                    <input type="file" 
+                           x-ref="galleryInput"
+                           @change="handleGalleryUpload($event)"
+                           accept="image/*" 
+                           multiple 
+                           class="hidden">
+                    
+                    <!-- Hidden input to store accumulated files -->
+                    <input type="file" name="additional_images" id="additionalImages" multiple class="hidden">
+                    
+                    <!-- Image count indicator -->
+                    <p class="text-xs text-gray-500 mt-2" x-show="galleryFiles.length > 0">
+                        <span class="text-green-600 font-medium" x-text="galleryFiles.length"></span> new image(s) ready to upload
+                    </p>
+                </div>
+            </div>
+
+            <!-- Size & Color Variations Section -->
+            <div class="bg-white rounded-xl shadow-sm p-6" x-show="showVariations" x-cloak>
+                <h2 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-brand-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                    </svg>
+                    Size & Color Variations
+                </h2>
+                <p class="text-sm text-gray-500 mb-4">Add available sizes and colors for this product</p>
+                
+                <!-- Available Sizes -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Available Sizes</label>
+                    <div class="flex flex-wrap gap-2" x-show="categoryType === 'clothing'">
+                        {% for size in 'XS,S,M,L,XL,XXL,XXXL'|make_list %}
+                        {% endfor %}
+                        <template x-for="size in ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL']">
+                            <label class="cursor-pointer">
+                                <input type="checkbox" :name="'sizes'" :value="size" class="sr-only peer">
+                                <span class="inline-block px-4 py-2 border-2 border-gray-200 rounded-lg text-sm font-medium peer-checked:border-brand-amber peer-checked:bg-amber-50 peer-checked:text-brand-amber hover:border-gray-300 transition" x-text="size"></span>
+                            </label>
+                        </template>
+                    </div>
+                    <div class="flex flex-wrap gap-2" x-show="categoryType === 'footwear'">
+                        <template x-for="size in [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48]">
+                            <label class="cursor-pointer">
+                                <input type="checkbox" :name="'sizes'" :value="size" class="sr-only peer">
+                                <span class="inline-block px-4 py-2 border-2 border-gray-200 rounded-lg text-sm font-medium peer-checked:border-brand-amber peer-checked:bg-amber-50 peer-checked:text-brand-amber hover:border-gray-300 transition" x-text="size"></span>
+                            </label>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Available Colors -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Available Colors</label>
+                    <div class="flex flex-wrap gap-2">
+                        <template x-for="color in [{name: 'Black', hex: '#000000'}, {name: 'White', hex: '#FFFFFF'}, {name: 'Red', hex: '#EF4444'}, {name: 'Blue', hex: '#3B82F6'}, {name: 'Green', hex: '#10B981'}, {name: 'Yellow', hex: '#F59E0B'}, {name: 'Pink', hex: '#EC4899'}, {name: 'Purple', hex: '#8B5CF6'}, {name: 'Gray', hex: '#6B7280'}, {name: 'Brown', hex: '#92400E'}]">
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="colors" :value="color.name" class="sr-only peer">
+                                <span class="inline-flex items-center gap-2 px-3 py-2 border-2 border-gray-200 rounded-lg text-sm font-medium peer-checked:border-brand-amber peer-checked:bg-amber-50 hover:border-gray-300 transition">
+                                    <span class="w-4 h-4 rounded-full border" :style="'background-color: ' + color.hex"></span>
+                                    <span x-text="color.name"></span>
+                                </span>
+                            </label>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="lg:col-span-1 space-y-6">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Organization</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Category *</label>
+                        <select name="category" id="categorySelect" required @change="checkCategory($event)"
+                                class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                            <option value="">Select Category</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" data-slug="{{ cat.slug }}" data-type="{{ cat.category_type }}" {% if product.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                            Brand 
+                            <span x-show="brandsLoading" class="text-xs text-gray-400 ml-1">(loading...)</span>
+                        </label>
+                        <select name="brand" id="brandSelect" x-model="selectedBrand"
+                                class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                            <option value="">No Brand</option>
+                            <template x-for="brand in filteredBrands" :key="brand.id">
+                                <option :value="brand.id" x-text="brand.name" :selected="brand.id == selectedBrand"></option>
+                            </template>
+                        </select>
+                        <p class="text-xs text-gray-400 mt-1" x-show="filteredBrands.length > 0">
+                            <span x-text="filteredBrands.length"></span> brands available for this category
+                        </p>
+                    </div>
+                    <!-- Gender - Only when category requires it -->
+                    <div x-show="showGender" x-cloak>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                        <select name="gender"
+                                class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                            <option value="unisex" {% if product.gender == 'unisex' %}selected{% endif %}>Unisex</option>
+                            <option value="men" {% if product.gender == 'men' %}selected{% endif %}>Men</option>
+                            <option value="women" {% if product.gender == 'women' %}selected{% endif %}>Women</option>
+                            <option value="kids" {% if product.gender == 'kids' %}selected{% endif %}>Kids</option>
+                        </select>
+                    </div>
+                    <!-- Show placeholder when gender not required -->
+                    <div x-show="categoryType && !showGender" x-cloak class="text-xs text-gray-500 italic py-2">
+                        Gender not applicable for this category
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Category-Specific Fields -->
+            <div class="bg-white rounded-xl shadow-sm p-6" x-show="categoryType" x-cloak>
+                <h2 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-brand-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                    <span x-text="getCategoryLabel()">Category Details</span>
+                </h2>
+                
+                <!-- Perfumes/Creams Fields -->
+                <div x-show="['perfumes', 'creams'].includes(categoryType)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Volume (ml)</label>
+                        <input type="number" name="volume_ml" value="{{ product.volume_ml|default:'' }}" min="0"
+                               placeholder="e.g. 100"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        <p class="text-xs text-gray-500 mt-1">Product volume in milliliters</p>
+                    </div>
+                </div>
+                
+                <!-- Electronics Fields -->
+                <div x-show="categoryType === 'electronics'" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Warranty (months)</label>
+                        <input type="number" name="warranty_months" value="{{ product.warranty_months|default:'' }}" min="0"
+                               placeholder="e.g. 12"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Specifications</label>
+                        <textarea name="specifications" rows="4" placeholder="Enter specifications (JSON or plain text)&#10;e.g. Screen: 6.5 inch, Battery: 5000mAh"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">{{ product.specifications|default:'' }}</textarea>
+                    </div>
+                </div>
+                
+                <!-- Clothing Fields -->
+                <div x-show="categoryType === 'clothes'" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Material</label>
+                        <input type="text" name="material" value="{{ product.material|default:'' }}"
+                               placeholder="e.g. 100% Cotton, Leather"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Available Sizes</label>
+                        <div class="flex flex-wrap gap-2">
+                            {% for size_code, size_name in clothing_sizes %}
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="available_sizes" value="{{ size_code }}" 
+                                       class="sr-only peer size-checkbox"
+                                       @change="updateSizeStock('{{ size_code }}', $event.target.checked)"
+                                       {% if product.available_sizes and size_code in product.available_sizes %}checked{% endif %}>
+                                <span class="inline-block px-3 py-1.5 text-sm border rounded-lg peer-checked:bg-brand-amber peer-checked:text-white peer-checked:border-brand-amber hover:border-brand-amber transition">
+                                    {{ size_code }}
+                                </span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Size Stock Summary -->
+                        <div x-show="Object.keys(sizeStocks).length > 0" class="mt-4 p-3 bg-gray-50 rounded-lg">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium text-gray-700">Stock per Size</span>
+                                <button type="button" @click="showSizeStockModal = true" 
+                                        class="text-xs text-brand-amber hover:underline">Edit Stock</button>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <template x-for="(stock, size) in sizeStocks" :key="size">
+                                    <span class="inline-flex items-center gap-1 text-xs bg-white border rounded px-2 py-1">
+                                        <span x-text="size" class="font-medium"></span>:
+                                        <span x-text="stock" class="text-gray-600"></span>
+                                    </span>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Footwear Fields -->
+                <div x-show="categoryType === 'footwear'" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Material</label>
+                        <input type="text" name="material" value="{{ product.material|default:'' }}"
+                               placeholder="e.g. Leather, Canvas"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Available Sizes</label>
+                        <div class="flex flex-wrap gap-2">
+                            {% for size_code, size_name in shoe_sizes %}
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="available_sizes" value="{{ size_code }}" 
+                                       class="sr-only peer size-checkbox"
+                                       @change="updateSizeStock('{{ size_code }}', $event.target.checked)"
+                                       {% if product.available_sizes and size_code in product.available_sizes %}checked{% endif %}>
+                                <span class="inline-block px-3 py-1.5 text-sm border rounded-lg peer-checked:bg-brand-amber peer-checked:text-white peer-checked:border-brand-amber hover:border-brand-amber transition">
+                                    {{ size_code }}
+                                </span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Size Stock Summary -->
+                        <div x-show="Object.keys(sizeStocks).length > 0" class="mt-4 p-3 bg-gray-50 rounded-lg">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium text-gray-700">Stock per Size</span>
+                                <button type="button" @click="showSizeStockModal = true" 
+                                        class="text-xs text-brand-amber hover:underline">Edit Stock</button>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <template x-for="(stock, size) in sizeStocks" :key="size">
+                                    <span class="inline-flex items-center gap-1 text-xs bg-white border rounded px-2 py-1">
+                                        <span x-text="size" class="font-medium"></span>:
+                                        <span x-text="stock" class="text-gray-600"></span>
+                                    </span>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hidden input for size stocks JSON -->
+                <input type="hidden" name="size_stocks" :value="JSON.stringify(sizeStocks)">
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Status & Visibility</h2>
+                <div class="space-y-3">
+                    <label class="flex items-center">
+                        <input type="checkbox" name="is_active" {% if product.is_active or not product %}checked{% endif %}
+                               class="w-4 h-4 text-brand-amber focus:ring-brand-amber border-gray-300 rounded">
+                        <span class="ml-2 text-sm text-gray-700">Active (visible on store)</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" name="is_featured" {% if product.is_featured %}checked{% endif %}
+                               class="w-4 h-4 text-brand-amber focus:ring-brand-amber border-gray-300 rounded">
+                        <span class="ml-2 text-sm text-gray-700">Featured</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" name="is_trending" {% if product.is_trending %}checked{% endif %}
+                               class="w-4 h-4 text-brand-amber focus:ring-brand-amber border-gray-300 rounded">
+                        <span class="ml-2 text-sm text-gray-700">Trending</span>
+                    </label>
+                </div>
+                
+                <!-- Special Pages -->
+                <h3 class="text-sm font-semibold text-gray-700 mt-5 mb-3 pt-4 border-t">Add to Special Pages</h3>
+                <div class="space-y-3">
+                    <label class="flex items-center">
+                        <input type="checkbox" name="is_flash_sale" {% if product.is_flash_sale %}checked{% endif %}
+                               class="w-4 h-4 text-red-500 focus:ring-red-500 border-gray-300 rounded">
+                        <span class="ml-2 text-sm text-gray-700">⚡ Flash Sale</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" name="is_deal" {% if product.is_deal %}checked{% endif %}
+                               class="w-4 h-4 text-green-500 focus:ring-green-500 border-gray-300 rounded">
+                        <span class="ml-2 text-sm text-gray-700">🏷️ Deals Page</span>
+                    </label>
+                </div>
+                
+                <!-- Payment Options -->
+                <h3 class="text-sm font-semibold text-gray-700 mt-5 mb-3 pt-4 border-t">Payment Options</h3>
+                <div class="space-y-3">
+                    <label class="flex items-center">
+                        <input type="checkbox" name="is_pay_on_delivery" {% if product.is_pay_on_delivery %}checked{% endif %}
+                               class="w-4 h-4 text-blue-500 focus:ring-blue-500 border-gray-300 rounded">
+                        <span class="ml-2 text-sm text-gray-700">💳 Pay on Delivery</span>
+                    </label>
+                    <p class="text-xs text-gray-500 pl-6">Customers can pay when they receive the product</p>
+                </div>
+            </div>
+
+            <!-- Delivery Category -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Delivery Settings</h2>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Product Size Category *</label>
+                    <select name="delivery_category" required
+                            class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        <option value="">-- Select Category --</option>
+                        <option value="small" {% if product.delivery_category == 'small' %}selected{% endif %}>Small (Lightweight items)</option>
+                        <option value="medium" {% if product.delivery_category == 'medium' %}selected{% endif %}>Medium (Standard items)</option>
+                        <option value="large" {% if product.delivery_category == 'large' %}selected{% endif %}>Large (Bulky items)</option>
+                    </select>
+                    <p class="text-xs text-gray-500 mt-2">This determines delivery pricing for customers. Each zone can have different fees for small, medium, and large items.</p>
+                </div>
+            </div>
+            
+            <!-- Promotions Section -->
+            {% if promotions %}
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-2">Add to Promotions</h2>
+                <p class="text-xs text-gray-500 mb-4">Add this product to active promotions</p>
+                <div class="space-y-2 max-h-40 overflow-y-auto">
+                    {% for promo in promotions %}
+                    <label class="flex items-center p-2 hover:bg-gray-50 rounded-lg transition cursor-pointer">
+                        <input type="checkbox" name="promotions" value="{{ promo.id }}"
+                               {% if product and promo in product.promotions.all %}checked{% endif %}
+                               class="w-4 h-4 text-brand-amber focus:ring-brand-amber border-gray-300 rounded">
+                        <div class="ml-3">
+                            <span class="text-sm font-medium text-gray-700">{{ promo.name }}</span>
+                            <span class="block text-xs text-gray-500">{{ promo.discount_percentage }}% off</span>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="flex gap-4">
+                <button type="submit" class="flex-1 bg-brand-amber text-white px-6 py-3 rounded-lg font-semibold hover:bg-amber-600 transition">
+                    {% if product %}Update{% else %}Create{% endif %} Product
+                </button>
+            </div>
+            <a href="{% url 'dashboard:product_list' %}" class="block text-center text-gray-600 hover:text-gray-900">Cancel</a>
+        </div>
+    </div>
+    
+    <!-- Size Stock Modal -->
+    <div x-show="showSizeStockModal" x-cloak 
+         class="fixed inset-0 z-50 overflow-y-auto" 
+         @keydown.escape.window="showSizeStockModal = false">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <!-- Backdrop -->
+            <div class="fixed inset-0 bg-black/50 transition-opacity" @click="showSizeStockModal = false"></div>
+            
+            <!-- Modal Content -->
+            <div class="relative bg-white rounded-xl shadow-xl max-w-md w-full p-6 z-10">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Manage Stock per Size</h3>
+                    <button type="button" @click="showSizeStockModal = false" 
+                            class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <p class="text-sm text-gray-500 mb-4">Enter stock quantity for each selected size:</p>
+                
+                <div class="space-y-3 max-h-64 overflow-y-auto">
+                    <template x-for="(stock, size) in sizeStocks" :key="size">
+                        <div class="flex items-center justify-between gap-4 p-2 bg-gray-50 rounded-lg">
+                            <span class="text-sm font-medium text-gray-700 w-16" x-text="size"></span>
+                            <input type="number" min="0" 
+                                   class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-amber focus:outline-none"
+                                   :value="stock"
+                                   @input="sizeStocks[size] = parseInt($event.target.value) || 0"
+                                   placeholder="Qty">
+                            <button type="button" @click="delete sizeStocks[size]; sizeStocks = {...sizeStocks}"
+                                    class="text-red-500 hover:text-red-700 p-1" title="Remove size">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </template>
+                    
+                    <div x-show="Object.keys(sizeStocks).length === 0" class="text-center py-4 text-gray-500 text-sm">
+                        No sizes selected. Select sizes above to manage stock.
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-4 border-t flex items-center justify-between">
+                    <p class="text-xs text-gray-500">
+                        Total: <span class="font-medium" x-text="Object.values(sizeStocks).reduce((a, b) => a + b, 0)"></span> items
+                    </p>
+                    <button type="button" @click="showSizeStockModal = false"
+                            class="px-4 py-2 bg-brand-amber text-white rounded-lg text-sm font-medium hover:bg-amber-600 transition">
+                        Done
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Error Modal for Duplicate Products -->
+    {% if error_modal.show %}
+    <div x-data="{ 
+        showModal: true,
+        title: '{{ error_modal.title }}',
+        message: '{{ error_modal.message }}',
+        init() {
+            // Modal initialization without sound
+        }
+    }"
+         x-init="init()"
+         x-show="showModal" 
+         x-cloak
+         class="fixed inset-0 z-[9999] overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen px-4 py-4">
+            <!-- Backdrop -->
+            <div x-show="showModal" 
+                 @click="showModal = false"
+                 class="fixed inset-0 bg-black/50 transition-opacity"></div>
+            
+            <!-- Modal Content -->
+            <div class="relative bg-white rounded-xl shadow-2xl max-w-md w-full z-10 overflow-hidden">
+                <!-- Header -->
+                <div class="bg-red-50 border-b border-red-200 px-6 py-4 flex items-start justify-between">
+                    <div class="flex items-start gap-3">
+                        <div class="flex-shrink-0">
+                            <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900" x-text="title"></h3>
+                    </div>
+                    <button @click="showModal = false" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Body -->
+                <div class="px-6 py-4">
+                    <p class="text-gray-600" x-text="message"></p>
+                </div>
+                
+                <!-- Footer -->
+                <div class="bg-gray-50 border-t border-gray-200 px-6 py-3 flex justify-end">
+                    <button @click="showModal = false" 
+                            class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</form>
+
+{% block extra_js %}
+<!-- Quill Rich Text Editor -->
+<script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+<script>
+// Initialize Quill editor
+var quill = new Quill('#editor', {
+    theme: 'snow',
+    placeholder: 'Enter product description with formatting...',
+    modules: {
+        toolbar: [
+            [{ 'header': [1, 2, 3, false] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+            [{ 'color': [] }, { 'background': [] }],
+            ['link'],
+            ['clean']
+        ]
+    }
+});
+
+// Set initial content if editing
+{% if product.description %}
+quill.root.innerHTML = `{{ product.description|escapejs }}`;
+{% endif %}
+
+// Update hidden input on form submit
+document.getElementById('productForm').onsubmit = function() {
+    document.getElementById('descriptionInput').value = quill.root.innerHTML;
+    return true;
+};
+
+// Alpine.js product form handler
+function productForm() {
+    return {
+        sku: '{{ product.sku|default:"" }}',
+        showVariations: false,
+        categoryType: '',
+        
+        // Brand filtering
+        filteredBrands: [],
+        allBrands: [{% for brand in brands %}{ id: {{ brand.id }}, name: '{{ brand.name|escapejs }}', slug: '{{ brand.slug }}' }{% if not forloop.last %}, {% endif %}{% endfor %}],
+        selectedBrand: '{{ product.brand_id|default:"" }}',
+        brandsLoading: false,
+        
+        // Gender visibility
+        showGender: true,
+        
+        // Size-stock management
+        sizeStocks: {},
+        showSizeStockModal: false,
+        
+        async init() {
+            // Initialize filtered brands with all brands initially
+            this.filteredBrands = [...this.allBrands];
+            
+            // Set initial category type if editing
+            const categorySelect = document.getElementById('categorySelect');
+            console.log('[ProductForm] Init called, categorySelect:', categorySelect);
+            if (categorySelect && categorySelect.value) {
+                console.log('[ProductForm] Category value:', categorySelect.value);
+                await this.loadCategoryInfo(categorySelect.value);
+                this.detectCategoryType(categorySelect);
+            } else {
+                // No category selected - show gender by default for new products
+                this.categoryType = 'general';
+                this.showGender = true;
+                console.log('[ProductForm] No category - defaulting to general');
+            }
+            
+            // Initialize size stocks from existing variations (if editing)
+            {% if product and product.variations.exists %}
+            {% for variation in product.variations.all %}
+            {% if variation.size %}
+            this.sizeStocks['{{ variation.size }}'] = {{ variation.stock }};
+            {% endif %}
+            {% endfor %}
+            {% endif %}
+        },
+        
+        generateSKU(name) {
+            if (!name || '{{ product.sku }}') return; // Don't regenerate if editing
+            
+            // Generate SKU from product name
+            const words = name.trim().split(/\s+/);
+            let prefix = '';
+            
+            if (words.length >= 2) {
+                prefix = words.slice(0, 2).map(w => w.substring(0, 2).toUpperCase()).join('');
+            } else if (words.length === 1) {
+                prefix = words[0].substring(0, 4).toUpperCase();
+            }
+            
+            // Add random numbers
+            const random = Math.floor(1000 + Math.random() * 9000);
+            const timestamp = Date.now().toString().slice(-4);
+            
+            this.sku = `${prefix}-${random}-${timestamp}`;
+        },
+        
+        async loadCategoryInfo(categoryId) {
+            if (!categoryId) return;
+            
+            try {
+                // Fetch brands for this category
+                this.brandsLoading = true;
+                const brandsResponse = await fetch(`/dashboard/api/brands-by-category/?category_id=${categoryId}`);
+                const brandsData = await brandsResponse.json();
+                this.filteredBrands = brandsData.brands || [];
+                this.brandsLoading = false;
+                console.log('[ProductForm] Loaded', this.filteredBrands.length, 'brands for category');
+                
+                // Fetch category info for gender requirement
+                const categoryResponse = await fetch(`/dashboard/api/category-info/?category_id=${categoryId}`);
+                const categoryData = await categoryResponse.json();
+                this.showGender = categoryData.requires_gender || false;
+                console.log('[ProductForm] Category requires gender:', this.showGender);
+                
+            } catch (error) {
+                console.error('[ProductForm] Error loading category info:', error);
+                this.filteredBrands = [...this.allBrands];
+                this.brandsLoading = false;
+            }
+        },
+        
+        detectCategoryType(select) {
+            const selectedOption = select.options[select.selectedIndex];
+            const slug = (selectedOption.dataset.slug || '').toLowerCase();
+            const catType = selectedOption.dataset.type || '';
+            const catName = selectedOption.textContent.toLowerCase();
+            
+            console.log('[ProductForm] Detecting category - slug:', slug, 'type:', catType, 'name:', catName);
+            
+            // Detect category type from data-type attribute, slug, or name
+            if (catType && catType !== '') {
+                this.categoryType = catType;
+            } else if (slug.includes('perfume') || slug.includes('fragrance') || catName.includes('perfume')) {
+                this.categoryType = 'perfumes';
+            } else if (slug.includes('cream') || slug.includes('lotion') || slug.includes('beauty') || catName.includes('cream') || catName.includes('beauty')) {
+                this.categoryType = 'creams';
+            } else if (slug.includes('electronic') || slug.includes('phone') || slug.includes('laptop') || slug.includes('gadget') || catName.includes('electronic') || catName.includes('phone') || catName.includes('gadget')) {
+                this.categoryType = 'electronics';
+            } else if (slug.includes('cloth') || slug.includes('dress') || slug.includes('shirt') || slug.includes('fashion') || catName.includes('cloth') || catName.includes('fashion')) {
+                this.categoryType = 'clothes';
+            } else if (slug.includes('shoe') || slug.includes('footwear') || slug.includes('sandal') || catName.includes('shoe') || catName.includes('footwear')) {
+                this.categoryType = 'footwear';
+            } else if (slug.includes('accessor') || slug.includes('bag') || slug.includes('watch') || catName.includes('accessor')) {
+                this.categoryType = 'accessories';
+            } else {
+                this.categoryType = 'general';
+            }
+            
+            console.log('[ProductForm] Category type detected:', this.categoryType);
+            
+            // Show variations for clothes/footwear
+            const variationCategories = ['clothes', 'footwear'];
+            this.showVariations = variationCategories.includes(this.categoryType);
+        },
+        
+        async checkCategory(event) {
+            const categoryId = event.target.value;
+            this.detectCategoryType(event.target);
+            
+            // Load brands and category info
+            if (categoryId) {
+                await this.loadCategoryInfo(categoryId);
+            } else {
+                this.filteredBrands = [...this.allBrands];
+                this.showGender = true;
+            }
+        },
+        
+        updateSizeStock(size, isChecked) {
+            if (isChecked) {
+                // Add size with default stock of 0
+                if (!(size in this.sizeStocks)) {
+                    this.sizeStocks[size] = 0;
+                    this.sizeStocks = {...this.sizeStocks}; // Trigger reactivity
+                }
+                // Auto-open modal when first size is selected
+                if (Object.keys(this.sizeStocks).length === 1) {
+                    this.showSizeStockModal = true;
+                }
+            } else {
+                // Remove size
+                delete this.sizeStocks[size];
+                this.sizeStocks = {...this.sizeStocks}; // Trigger reactivity
+            }
+        },
+        
+        getCategoryLabel() {
+            const labels = {
+                'perfumes': 'Perfume Details',
+                'creams': 'Beauty Product Details',
+                'electronics': 'Electronics Specifications',
+                'clothes': 'Clothing Details',
+                'footwear': 'Footwear Details',
+                'accessories': 'Accessory Details',
+                'general': 'Additional Details'
+            };
+            return labels[this.categoryType] || 'Product Details';
+        }
+    }
+}
+
+// Gallery Upload Alpine Component
+function galleryUpload() {
+    return {
+        galleryFiles: [],
+        
+        handleGalleryUpload(event) {
+            const newFiles = Array.from(event.target.files);
+            
+            // Accumulate files (don't replace)
+            newFiles.forEach(file => {
+                // Check if file already exists (by name and size)
+                const exists = this.galleryFiles.some(f => f.name === file.name && f.size === file.size);
+                if (!exists) {
+                    this.galleryFiles.push(file);
+                }
+            });
+            
+            // Update the preview
+            this.updatePreview();
+            
+            // Update the actual form input with all accumulated files
+            this.updateFormInput();
+            
+            // Clear the temporary input for next selection
+            event.target.value = '';
+        },
+        
+        updatePreview() {
+            const preview = document.getElementById('newImagesPreview');
+            preview.innerHTML = '';
+            
+            this.galleryFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const div = document.createElement('div');
+                    div.className = 'relative group';
+                    div.id = `new-img-${index}`;
+                    div.innerHTML = `
+                        <img src="${e.target.result}" class="w-16 h-16 object-cover rounded-lg border">
+                        <button type="button" 
+                                onclick="window.removeGalleryImage(${index})"
+                                class="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer hover:bg-red-600 transition" 
+                                title="Remove">×</button>
+                        <span class="absolute -bottom-1 -right-1 bg-green-500 text-white text-[10px] px-1 rounded">NEW</span>
+                    `;
+                    preview.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+        },
+        
+        updateFormInput() {
+            // Create a new DataTransfer to hold all files
+            const dataTransfer = new DataTransfer();
+            this.galleryFiles.forEach(file => {
+                dataTransfer.items.add(file);
+            });
+            
+            // Update the actual form input
+            const formInput = document.getElementById('additionalImages');
+            formInput.files = dataTransfer.files;
+        },
+        
+        removeImage(index) {
+            this.galleryFiles.splice(index, 1);
+            this.updatePreview();
+            this.updateFormInput();
+        }
+    };
+}
+
+// Global function to remove gallery image (called from onclick)
+window.removeGalleryImage = function(index) {
+    // Find the Alpine component and call removeImage
+    const component = document.querySelector('[x-data="galleryUpload()"]');
+    if (component && component.__x) {
+        component.__x.$data.removeImage(index);
+    }
+};
+
+// Function to remove main image
+function removeMainImage() {
+    console.log('[IMAGE] Removing main image');
+    
+    // Mark for removal on server
+    const removeInput = document.getElementById('removeMainImageInput');
+    if (removeInput) {
+        removeInput.value = 'true';
+    }
+    
+    // Clear the file input
+    const fileInput = document.getElementById('mainImage');
+    if (fileInput) {
+        fileInput.value = '';
+    }
+    
+    // Hide the preview
+    const previewContainer = document.getElementById('mainImagePreview');
+    if (previewContainer) {
+        previewContainer.classList.add('hidden');
+    }
+    
+    // Update dropzone text
+    const dropzoneText = document.getElementById('mainImageText');
+    if (dropzoneText) {
+        dropzoneText.textContent = 'Click to upload main image';
+    }
+    
+    console.log('[IMAGE] Main image marked for removal');
+}
+
+// Function to mark existing images for deletion
+function markImageForDeletion(imageId, button) {
+    console.log('[IMAGE] Marking image for deletion:', imageId);
+    
+    const container = button.closest('[id^="existing-img-"]');
+    const input = document.getElementById('deleteImagesInput');
+    
+    if (!container || !input) {
+        console.error('[IMAGE] Container or input not found');
+        return;
+    }
+    
+    // Add to deletion list
+    let deleteIds = input.value ? input.value.split(',').filter(id => id.trim()) : [];
+    if (!deleteIds.includes(String(imageId))) {
+        deleteIds.push(String(imageId));
+        input.value = deleteIds.join(',');
+    }
+    
+    console.log('[IMAGE] Delete IDs:', input.value);
+    
+    // Visual feedback - strike through the image
+    container.style.opacity = '0.4';
+    container.querySelector('img').style.filter = 'grayscale(100%)';
+    
+    // Change button to restore
+    button.innerHTML = '↺';
+    button.title = 'Restore';
+    button.classList.remove('bg-red-500', 'hover:bg-red-600');
+    button.classList.add('bg-blue-500', 'hover:bg-blue-600');
+    button.onclick = function(e) { 
+        e.preventDefault(); 
+        e.stopPropagation(); 
+        restoreImage(imageId, this); 
+    };
+}
+
+// Function to restore image from deletion
+function restoreImage(imageId, button) {
+    console.log('[IMAGE] Restoring image:', imageId);
+    
+    const container = button.closest('[id^="existing-img-"]');
+    const input = document.getElementById('deleteImagesInput');
+    
+    if (!container || !input) {
+        console.error('[IMAGE] Container or input not found');
+        return;
+    }
+    
+    // Remove from deletion list
+    let deleteIds = input.value ? input.value.split(',').filter(id => id.trim()) : [];
+    deleteIds = deleteIds.filter(id => id !== String(imageId));
+    input.value = deleteIds.join(',');
+    
+    console.log('[IMAGE] Delete IDs after restore:', input.value);
+    
+    // Restore visual
+    container.style.opacity = '1';
+    container.querySelector('img').style.filter = 'none';
+    
+    // Change button back to delete
+    button.innerHTML = '×';
+    button.title = 'Remove';
+    button.classList.remove('bg-blue-500', 'hover:bg-blue-600');
+    button.classList.add('bg-red-500', 'hover:bg-red-600');
+    button.onclick = function(e) { 
+        e.preventDefault(); 
+        e.stopPropagation(); 
+        markImageForDeletion(imageId, this); 
+    };
+}
+
+// Main image preview - Fixed version
+document.getElementById('mainImage').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        console.log('[IMAGE] File selected:', file.name, 'Size:', file.size, 'Type:', file.type);
+        
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            // Show the preview container
+            const previewContainer = document.getElementById('mainImagePreview');
+            const previewImg = document.getElementById('mainImagePreviewImg');
+            const statusText = document.getElementById('mainImageStatus');
+            const dropzoneText = document.getElementById('mainImageText');
+            
+            if (previewContainer && previewImg) {
+                previewContainer.classList.remove('hidden');
+                previewImg.src = event.target.result;
+                if (statusText) {
+                    statusText.textContent = 'New image selected: ' + file.name;
+                    statusText.className = 'text-xs text-green-600 font-medium';
+                }
+                if (dropzoneText) {
+                    dropzoneText.textContent = 'Click to change image';
+                }
+                console.log('[IMAGE] Preview updated successfully');
+            } else {
+                console.error('[IMAGE] Preview elements not found');
+            }
+        };
+        reader.onerror = function(error) {
+            console.error('[IMAGE] FileReader error:', error);
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}

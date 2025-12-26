@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - Mablex Store{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-8">
+    <h1 class="text-2xl md:text-3xl font-bold text-brand-dark mb-8">My Profile</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <!-- Sidebar -->
+        {% include 'accounts/includes/sidebar.html' with active='profile' %}
+
+        <!-- Main Content -->
+        <div class="lg:col-span-3">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-900">Account Information</h2>
+                    <a href="{% url 'accounts:profile_edit' %}" class="text-brand-amber hover:underline text-sm font-medium">Edit Profile</a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">First Name</label>
+                        <p class="text-gray-900">{{ user.first_name|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">Last Name</label>
+                        <p class="text-gray-900">{{ user.last_name|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">Email Address</label>
+                        <p class="text-gray-900">{{ user.email }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">Phone Number</label>
+                        <p class="text-gray-900">{{ user.phone|default:'-' }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500 mb-1">Member Since</label>
+                        <p class="text-gray-900">{{ user.date_joined|date:"F d, Y" }}</p>
+                    </div>
+                </div>
+
+                <hr class="my-6">
+
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Security</h3>
+                <a href="{% url 'account_change_password' %}" class="inline-flex items-center gap-2 text-brand-amber hover:underline">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    Change Password
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

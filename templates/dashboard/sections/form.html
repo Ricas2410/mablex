@@ -1,0 +1,249 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}{% if section %}Edit{% else %}Add{% endif %} Homepage Section - Dashboard{% endblock %}
+
+{% block content %}
+<div class="p-6 max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="mb-6">
+        <a href="{% url 'dashboard:homepage_section_list' %}" class="text-gray-500 hover:text-gray-700 flex items-center gap-2 mb-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Back to Sections
+        </a>
+        <h1 class="text-2xl font-bold text-gray-900">{% if section %}Edit Section: {{ section.name }}{% else %}Add New Section{% endif %}</h1>
+    </div>
+    
+    <form method="POST" enctype="multipart/form-data" class="space-y-6">
+        {% csrf_token %}
+        
+        <!-- Basic Info -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Basic Information</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Section Name *</label>
+                    <input type="text" name="name" value="{{ section.name|default:'' }}" required
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-amber focus:border-brand-amber"
+                           placeholder="e.g., Best Deals, Flash Sale">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Section Type</label>
+                    <select name="section_type" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-amber focus:border-brand-amber">
+                        {% for value, label in section_types %}
+                        <option value="{{ value }}" {% if section.section_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Subtitle (optional)</label>
+                    <input type="text" name="subtitle" value="{{ section.subtitle|default:'' }}"
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-amber focus:border-brand-amber"
+                           placeholder="e.g., Up to 50% off selected items">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Display Settings -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Display Settings</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Display Style</label>
+                    <select name="display_style" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-amber focus:border-brand-amber">
+                        {% for value, label in display_styles %}
+                        <option value="{{ value }}" {% if section.display_style == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Background Style</label>
+                    <select name="background_style" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-amber focus:border-brand-amber">
+                        {% for value, label in background_styles %}
+                        <option value="{{ value }}" {% if section.background_style == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Products Limit</label>
+                    <input type="number" name="products_limit" value="{{ section.products_limit|default:12 }}" min="1" max="50"
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-amber focus:border-brand-amber">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Display Order</label>
+                    <input type="number" name="order" value="{{ section.order|default:0 }}" min="0"
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-amber focus:border-brand-amber">
+                </div>
+            </div>
+            
+            <div class="mt-4 flex flex-wrap gap-4">
+                <label class="flex items-center gap-2">
+                    <input type="checkbox" name="show_view_all" {% if section.show_view_all %}checked{% elif not section %}checked{% endif %}
+                           class="rounded border-gray-300 text-brand-amber focus:ring-brand-amber">
+                    <span class="text-sm text-gray-700">Show "View All" button</span>
+                </label>
+                
+                <label class="flex items-center gap-2">
+                    <input type="checkbox" name="is_active" {% if section.is_active %}checked{% elif not section %}checked{% endif %}
+                           class="rounded border-gray-300 text-brand-amber focus:ring-brand-amber">
+                    <span class="text-sm text-gray-700">Active (visible on homepage)</span>
+                </label>
+            </div>
+        </div>
+        
+        <!-- Products -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Products Selection</h2>
+            
+            <!-- Auto-populate option -->
+            <div class="mb-4 p-4 bg-gray-50 rounded-lg">
+                <label class="flex items-center gap-2 mb-3">
+                    <input type="checkbox" name="auto_populate" id="auto_populate" 
+                           {% if section.auto_populate %}checked{% endif %}
+                           class="rounded border-gray-300 text-brand-amber focus:ring-brand-amber"
+                           onchange="toggleAutoPopulate()">
+                    <span class="text-sm font-medium text-gray-700">Auto-populate products based on criteria</span>
+                </label>
+                
+                <div id="auto_criteria_container" class="{% if not section.auto_populate %}hidden{% endif %}">
+                    <select name="auto_criteria" class="w-full md:w-1/2 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-amber focus:border-brand-amber">
+                        <option value="">Select criteria...</option>
+                        <option value="on_sale" {% if section.auto_criteria == 'on_sale' %}selected{% endif %}>Products on Sale</option>
+                        <option value="trending" {% if section.auto_criteria == 'trending' %}selected{% endif %}>Trending Products</option>
+                        <option value="featured" {% if section.auto_criteria == 'featured' %}selected{% endif %}>Featured Products</option>
+                        <option value="new" {% if section.auto_criteria == 'new' %}selected{% endif %}>Newest Products</option>
+                        <option value="popular" {% if section.auto_criteria == 'popular' %}selected{% endif %}>Most Popular</option>
+                        <option value="low_stock" {% if section.auto_criteria == 'low_stock' %}selected{% endif %}>Low Stock (Urgency)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Manual selection -->
+            <div id="manual_products" class="{% if section.auto_populate %}hidden{% endif %}">
+                <!-- Categories -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Include products from categories:</label>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 max-h-40 overflow-y-auto p-2 border rounded-lg">
+                        {% for category in categories %}
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="categories" value="{{ category.id }}"
+                                   {% if section and category in section.categories.all %}checked{% endif %}
+                                   class="rounded border-gray-300 text-brand-amber focus:ring-brand-amber">
+                            <span class="text-sm text-gray-700">{{ category.name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Brands -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Include products from brands:</label>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 max-h-40 overflow-y-auto p-2 border rounded-lg">
+                        {% for brand in brands %}
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="brands" value="{{ brand.id }}"
+                                   {% if section and brand in section.brands.all %}checked{% endif %}
+                                   class="rounded border-gray-300 text-brand-amber focus:ring-brand-amber">
+                            <span class="text-sm text-gray-700">{{ brand.name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Individual Products -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Or select specific products:</label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-60 overflow-y-auto p-2 border rounded-lg">
+                        {% for product in products %}
+                        <label class="flex items-center gap-2 p-2 hover:bg-gray-50 rounded">
+                            <input type="checkbox" name="products" value="{{ product.id }}"
+                                   {% if section and product in section.products.all %}checked{% endif %}
+                                   class="rounded border-gray-300 text-brand-amber focus:ring-brand-amber">
+                            <span class="text-sm text-gray-700">{{ product.name|truncatechars:50 }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Countdown Timer -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Countdown Timer (Optional)</h2>
+            
+            <label class="flex items-center gap-2 mb-4">
+                <input type="checkbox" name="show_countdown" {% if section.show_countdown %}checked{% endif %}
+                       class="rounded border-gray-300 text-brand-amber focus:ring-brand-amber">
+                <span class="text-sm text-gray-700">Show countdown timer (great for flash sales)</span>
+            </label>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Countdown End Date</label>
+                    <input type="datetime-local" name="countdown_end_date" 
+                           value="{% if section.countdown_end_date %}{{ section.countdown_end_date|date:'Y-m-d\TH:i' }}{% endif %}"
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-amber focus:border-brand-amber">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scheduling -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Scheduling (Optional)</h2>
+            <p class="text-sm text-gray-500 mb-4">Leave blank to show immediately. Set dates to schedule when this section appears.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                    <input type="datetime-local" name="start_date" 
+                           value="{% if section.start_date %}{{ section.start_date|date:'Y-m-d\TH:i' }}{% endif %}"
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-amber focus:border-brand-amber">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+                    <input type="datetime-local" name="end_date" 
+                           value="{% if section.end_date %}{{ section.end_date|date:'Y-m-d\TH:i' }}{% endif %}"
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-amber focus:border-brand-amber">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Submit -->
+        <div class="flex justify-end gap-3">
+            <a href="{% url 'dashboard:homepage_section_list' %}" 
+               class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition">
+                Cancel
+            </a>
+            <button type="submit" 
+                    class="px-6 py-2.5 bg-brand-amber text-white rounded-lg font-medium hover:bg-amber-600 transition">
+                {% if section %}Update Section{% else %}Create Section{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+function toggleAutoPopulate() {
+    const checkbox = document.getElementById('auto_populate');
+    const criteriaContainer = document.getElementById('auto_criteria_container');
+    const manualProducts = document.getElementById('manual_products');
+    
+    if (checkbox.checked) {
+        criteriaContainer.classList.remove('hidden');
+        manualProducts.classList.add('hidden');
+    } else {
+        criteriaContainer.classList.add('hidden');
+        manualProducts.classList.remove('hidden');
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,831 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout - Mablex Store{% endblock %}
+{% block meta_description %}Secure checkout for your Mablex Store order. Multiple payment options available.{% endblock %}
+
+{% block content %}
+<div class="bg-gradient-to-b from-gray-50 to-white min-h-screen">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-8">
+        <!-- Breadcrumb -->
+        <nav class="text-sm mb-6">
+            <ol class="flex items-center space-x-2">
+                <li><a href="{% url 'shop:home' %}" class="text-gray-500 hover:text-brand-dark">Home</a></li>
+                <li class="text-gray-400">/</li>
+                <li><a href="{% url 'cart:cart' %}" class="text-gray-500 hover:text-brand-dark">Cart</a></li>
+                <li class="text-gray-400">/</li>
+                <li class="text-brand-dark font-medium">Checkout</li>
+            </ol>
+        </nav>
+
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-brand-dark flex items-center gap-3">
+                    <div class="w-12 h-12 bg-brand-amber/10 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-brand-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                        </svg>
+                    </div>
+                    Secure Checkout
+                </h1>
+                <p class="text-gray-500 mt-1">Complete your order in just a few steps</p>
+            </div>
+            <!-- Progress Steps -->
+            <div class="hidden md:flex items-center gap-2 text-sm">
+                <span class="flex items-center gap-1 text-green-600">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    Cart
+                </span>
+                <span class="w-8 h-0.5 bg-green-300"></span>
+                <span class="flex items-center gap-1 text-brand-amber font-medium">
+                    <span
+                        class="w-5 h-5 bg-brand-amber text-white rounded-full text-xs flex items-center justify-center">2</span>
+                    Checkout
+                </span>
+                <span class="w-8 h-0.5 bg-gray-300"></span>
+                <span class="flex items-center gap-1 text-gray-400">
+                    <span class="w-5 h-5 bg-gray-200 rounded-full text-xs flex items-center justify-center">3</span>
+                    Payment
+                </span>
+            </div>
+        </div>
+
+        <form method="POST" action="{% url 'orders:checkout' %}" id="checkoutForm">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Checkout Form -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Contact Information -->
+                    <div
+                        class="bg-white rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-gray-200 p-6 hover:shadow-[0_8px_30px_rgba(0,0,0,0.12)] transition-shadow duration-300">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+                                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-bold text-gray-900">Contact Information</h2>
+                                <p class="text-sm text-gray-500">We'll use this to contact you about your order</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">First Name *</label>
+                                <input type="text" name="first_name" required
+                                    value="{{ initial_data.first_name|default:'' }}"
+                                    class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Last Name *</label>
+                                <input type="text" name="last_name" required
+                                    value="{{ initial_data.last_name|default:'' }}"
+                                    class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Email Address *</label>
+                                <input type="email" name="email" required value="{{ initial_data.email|default:'' }}"
+                                    class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number *</label>
+                                <input type="tel" name="phone" required value="{{ initial_data.phone|default:'' }}"
+                                    class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Delivery Location & Address (Combined Section) -->
+                    <div
+                        class="bg-white rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-gray-200 p-6 hover:shadow-[0_8px_30px_rgba(0,0,0,0.12)] transition-shadow duration-300">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
+                                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-bold text-gray-900">Delivery Location & Address</h2>
+                                <p class="text-sm text-gray-500">Select your zone and enter delivery details</p>
+                            </div>
+                        </div>
+                        {% if user.is_authenticated %}
+                        <div
+                            class="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-700 flex items-center gap-2">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span>Your delivery address will be saved for faster checkout next time</span>
+                        </div>
+                        {% endif %}
+                        <div class="space-y-4">
+                            <!-- Delivery Zone Selection (moved to top) -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Your Delivery Zone *</label>
+                                <div class="relative">
+                                    <input type="text" id="zoneSearch" placeholder="Search or select your zone..."
+                                        class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none"
+                                        autocomplete="off">
+                                    <div id="zoneDropdown" class="hidden absolute top-full left-0 right-0 bg-white border border-gray-300 rounded-lg mt-1 max-h-64 overflow-y-auto z-10 shadow-lg">
+                                        <!-- Zones will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                                <input type="hidden" name="delivery_zone" id="selectedZoneInput" value="{{ selected_zone.id|default:'' }}" required>
+                            </div>
+
+                            <!-- Selected Zone Info Card -->
+                            <div id="selectedZoneCard" class="hidden bg-gradient-to-r from-brand-amber/10 to-amber-50 border border-brand-amber rounded-lg p-4">
+                                <div class="flex items-start justify-between">
+                                    <div>
+                                        <p class="text-sm text-gray-600 mb-1">Delivery to:</p>
+                                        <h3 id="selectedZoneName" class="text-lg font-bold text-gray-900"></h3>
+                                        <p id="selectedZoneInfo" class="text-sm text-gray-600 mt-1"></p>
+                                    </div>
+                                    <button type="button" onclick="clearZoneSelection()" class="text-gray-400 hover:text-gray-600">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Use My Current Location Button -->
+                            {% if user.is_authenticated %}
+                            <button type="button" id="useLocationBtn" class="w-full flex items-center justify-center gap-2 border-2 border-dashed border-gray-300 rounded-lg py-3 text-gray-600 hover:border-brand-amber hover:text-brand-amber transition">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                </svg>
+                                <span>Use My Current Location</span>
+                            </button>
+                            <p class="text-xs text-gray-500 flex items-center gap-1 justify-center">
+                                <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                Your browser will ask for location permission
+                            </p>
+                            {% endif %}
+
+                            <!-- Address Fields -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Address Details</label>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-600 mb-1">Street Address *</label>
+                                        <input type="text" name="address_line_1" required
+                                            value="{{ initial_data.address_line_1|default:'' }}"
+                                            placeholder="House number, street name, building"
+                                            class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-600 mb-1">Landmark/Additional Info (Optional)</label>
+                                        <input type="text" name="address_line_2"
+                                            value="{{ initial_data.address_line_2|default:'' }}"
+                                            placeholder="e.g., Near XYZ shop, opposite the market"
+                                            class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Hidden fields for region/city from selected zone -->
+                            <input type="hidden" name="city" id="hiddenCity" value="{{ initial_data.city|default:'' }}">
+                            <input type="hidden" name="region" id="hiddenRegion" value="{{ initial_data.region|default:'' }}">
+
+                            {% if user.is_authenticated %}
+                            <p class="mt-2 text-xs text-gray-500 flex items-center gap-1">
+                                <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7" />
+                                </svg>
+                                Your selection will be saved to your profile
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Free Delivery Banner -->
+                    {% if selected_zone and selected_zone.free_delivery_enabled %}
+                    <div id="freeDeliveryBanner" class="hidden bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-400 rounded-2xl p-5 border-l-4"
+                        data-min-amount="{{ selected_zone.free_delivery_min_amount }}">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-green-400 rounded-full flex items-center justify-center flex-shrink-0">
+                                <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bold text-green-900 text-lg mb-1">Qualifying for Free Delivery! 🎉</h3>
+                                <p class="text-green-800 text-sm">
+                                    Spend <strong>GH₵{{ selected_zone.free_delivery_min_amount }}</strong> or more in 
+                                    <strong>{{ selected_zone.name }}</strong> and get <strong>FREE DELIVERY</strong>
+                                </p>
+                                <div id="freeDeliveryProgress" class="mt-3 w-full bg-white rounded-full h-2 overflow-hidden border border-green-300">
+                                    <div id="freeDeliveryBar" class="bg-gradient-to-r from-green-400 to-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                                <p class="text-xs text-green-700 mt-2">
+                                    <span id="amountNeeded">Add GH₵0.00 more</span> to qualify
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Order Notes -->
+                    <div
+                        class="bg-white rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-gray-200 p-6 hover:shadow-[0_8px_30px_rgba(0,0,0,0.12)] transition-shadow duration-300">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center">
+                                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-bold text-gray-900">Order Notes</h2>
+                                <p class="text-sm text-gray-500">Any special instructions? (Optional)</p>
+                            </div>
+                        </div>
+                        <textarea name="notes" rows="3" placeholder="E.g., Leave at the gate, call before delivery..."
+                            class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none resize-none"></textarea>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div
+                        class="bg-white rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-gray-200 p-6 hover:shadow-[0_8px_30px_rgba(0,0,0,0.12)] transition-shadow duration-300">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+                                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-bold text-gray-900">Payment Method</h2>
+                                <p class="text-sm text-gray-500">Choose how you'd like to pay</p>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <label
+                                class="flex items-center p-4 border-2 border-brand-amber rounded-xl cursor-pointer bg-brand-amber/5">
+                                <input type="radio" name="payment_method" value="paystack_card" checked
+                                    class="text-brand-amber focus:ring-brand-amber">
+                                <div class="ml-4 flex-1">
+                                    <span class="block font-semibold text-gray-900">💳 Card Payment</span>
+                                    <span class="block text-sm text-gray-500">Visa, Mastercard - Secured by
+                                        Paystack</span>
+                                </div>
+                                <div class="flex gap-1">
+                                    <div
+                                        class="w-10 h-6 bg-blue-900 rounded flex items-center justify-center text-white text-xs font-bold">
+                                        VISA</div>
+                                    <div class="w-10 h-6 bg-red-600 rounded flex items-center justify-center">
+                                        <div class="flex -space-x-1">
+                                            <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                            <div class="w-3 h-3 bg-yellow-400 rounded-full"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                            <label
+                                class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-brand-amber hover:bg-brand-amber/5 transition">
+                                <input type="radio" name="payment_method" value="paystack_momo"
+                                    class="text-brand-amber focus:ring-brand-amber">
+                                <div class="ml-4 flex-1">
+                                    <span class="block font-semibold text-gray-900">📱 Mobile Money</span>
+                                    <span class="block text-sm text-gray-500">MTN MoMo, Vodafone Cash, AirtelTigo
+                                        Money</span>
+                                </div>
+                                <div
+                                    class="w-10 h-6 bg-yellow-400 rounded flex items-center justify-center text-xs font-bold text-gray-800">
+                                    MoMo</div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="lg:col-span-1">
+                    <div
+                        class="bg-white rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-gray-200 p-6 sticky top-24">
+                        <h2 class="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                            <svg class="w-6 h-6 text-brand-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                            </svg>
+                            Order Summary
+                        </h2>
+
+                        <!-- Items -->
+                        <div class="space-y-4 mb-6 max-h-64 overflow-y-auto">
+                            {% for item in cart.items.all %}
+                            <div class="flex gap-3 p-3 bg-gray-50 rounded-xl">
+                                <div
+                                    class="w-16 h-16 bg-white rounded-lg overflow-hidden flex-shrink-0 border border-gray-100">
+                                    {% if item.product.image %}
+                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}"
+                                        class="w-full h-full object-cover">
+                                    {% else %}
+                                    <div class="w-full h-full flex items-center justify-center text-gray-300">
+                                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-gray-900 line-clamp-2">{{ item.product.name }}
+                                    </p>
+                                    <p class="text-xs text-gray-500 mt-1">Qty: {{ item.quantity }}</p>
+                                    <p class="text-sm font-bold text-brand-dark mt-1">GH₵{{ item.total_price }}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Coupon Section -->
+                        <div class="mb-4 pt-4 border-t border-gray-200">
+                            <div id="couponApplied"
+                                class="{% if not coupon %}hidden{% endif %} flex items-center justify-between p-3 bg-green-50 rounded-lg text-sm mb-3">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    <span class="text-green-700 font-medium" id="appliedCouponCode">{{
+                                        coupon.code|default:"" }}</span>
+                                </div>
+                                <button type="button" onclick="removeCouponCheckout()"
+                                    class="text-red-500 hover:text-red-600 text-xs font-medium">Remove</button>
+                            </div>
+                            <div id="couponForm" class="{% if coupon %}hidden{% endif %}">
+                                <div class="flex gap-2">
+                                    <input type="text" id="couponCodeInput" placeholder="Enter coupon code"
+                                        class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                                    <button type="button" onclick="applyCouponCheckout()" id="applyCouponBtn"
+                                        class="bg-brand-amber text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-amber-600 transition disabled:opacity-50">Apply</button>
+                                </div>
+                                <p id="couponError" class="text-red-500 text-xs mt-1 hidden"></p>
+                            </div>
+                        </div>
+
+                        <!-- Totals -->
+                        <div class="space-y-3 pt-4 border-t border-gray-200">
+                            <div class="flex justify-between text-gray-600">
+                                <span>Subtotal</span>
+                                <span class="font-medium" id="subtotalAmount">GH₵{{ cart.subtotal }}</span>
+                            </div>
+                            <div id="discountRow"
+                                class="{% if not discount %}hidden{% endif %} flex justify-between text-green-600">
+                                <span class="flex items-center gap-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                                    </svg>
+                                    <span id="discountCouponCode">{{ coupon.code|default:"" }}</span>
+                                </span>
+                                <span class="font-medium" id="discountAmount">-GH₵{{ discount|default:"0.00" }}</span>
+                            </div>
+                            <div class="flex justify-between text-gray-600">
+                                <span>Delivery</span>
+                                <span class="font-medium" id="shippingAmount">GH₵<span id="shippingCost">0.00</span></span>
+                            </div>
+                            <div
+                                class="flex justify-between text-xl font-bold text-brand-dark pt-4 border-t-2 border-gray-200">
+                                <span>Total</span>
+                                <span id="totalAmount">GH₵{{ total }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Place Order Button -->
+                        <button type="submit"
+                            class="mt-6 w-full bg-gradient-to-r from-brand-amber to-amber-500 text-white py-4 px-6 rounded-xl font-bold text-lg hover:from-amber-600 hover:to-amber-500 transition-all shadow-lg shadow-amber-500/30 flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            </svg>
+                            Proceed to Payment
+                        </button>
+
+                        <!-- Trust Badge -->
+                        <div class="mt-6 p-4 bg-gray-50 rounded-xl">
+                            <div class="flex items-center justify-center gap-2 text-gray-600 mb-2">
+                                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                </svg>
+                                <span class="text-sm font-medium">Secure Checkout</span>
+                            </div>
+                            <p class="text-xs text-gray-500 text-center">Your payment information is encrypted and
+                                secure.</p>
+                        </div>
+
+                        <p class="mt-4 text-center text-xs text-gray-500">
+                            By placing your order, you agree to our <a href="{% url 'shop:terms' %}"
+                                class="text-brand-amber hover:underline">Terms</a> & <a href="{% url 'shop:privacy' %}"
+                                class="text-brand-amber hover:underline">Privacy Policy</a>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Get CSRF token
+    function getCSRFToken() {
+        return document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+    }
+
+    // Update order summary totals
+    function updateTotals(data) {
+        if (data.subtotal) {
+            document.getElementById('subtotalAmount').textContent = 'GH₵' + data.subtotal;
+        }
+        if (data.shipping_cost) {
+            document.getElementById('shippingCost').textContent = data.shipping_cost;
+        }
+        if (data.total) {
+            document.getElementById('totalAmount').textContent = 'GH₵' + data.total;
+        }
+
+        // Update discount row
+        const discountRow = document.getElementById('discountRow');
+        if (data.discount && parseFloat(data.discount) > 0) {
+            discountRow.classList.remove('hidden');
+            document.getElementById('discountAmount').textContent = '-GH₵' + data.discount;
+        } else {
+            discountRow.classList.add('hidden');
+        }
+
+        // Update free delivery banner
+        updateFreeDeliveryBanner(data);
+    }
+
+    function updateFreeDeliveryBanner(data) {
+        const banner = document.getElementById('freeDeliveryBanner');
+        const minAmount = banner ? parseFloat(banner.dataset.minAmount || 0) : 0;
+        const subtotal = parseFloat(data.subtotal || 0);
+
+        if (!banner || minAmount <= 0) return;
+
+        if (subtotal >= minAmount) {
+            // Eligible for free delivery
+            banner.innerHTML = `
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-green-400 rounded-full flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="font-bold text-green-900 text-lg mb-1">Free Delivery Unlocked! 🎉</h3>
+                        <p class="text-green-800 text-sm">
+                            You qualify for <strong>FREE DELIVERY</strong> on this order
+                        </p>
+                    </div>
+                </div>
+            `;
+            banner.classList.remove('hidden');
+        } else if (minAmount > 0) {
+            // Show progress towards free delivery
+            const needed = (minAmount - subtotal).toFixed(2);
+            const progress = Math.round((subtotal / minAmount) * 100);
+            
+            banner.dataset.minAmount = minAmount;
+            banner.innerHTML = `
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 bg-green-400 rounded-full flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 3.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM2 10a8 8 0 1116 0 8 8 0 01-16 0z"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="font-bold text-green-900 text-lg mb-1">Almost Qualified for Free Delivery! 🚀</h3>
+                        <p class="text-green-800 text-sm">
+                            Spend <strong>GH₵${needed}</strong> more to get <strong>FREE DELIVERY</strong>
+                        </p>
+                        <div class="mt-3 w-full bg-white rounded-full h-2 overflow-hidden border border-green-300">
+                            <div class="bg-gradient-to-r from-green-400 to-emerald-500 h-full transition-all duration-300" style="width: ${progress}%"></div>
+                        </div>
+                        <p class="text-xs text-green-700 mt-2">${progress}% towards free delivery</p>
+                    </div>
+                </div>
+            `;
+            banner.classList.remove('hidden');
+        }
+    }
+
+    // Apply coupon from checkout
+    async function applyCouponCheckout() {
+        const codeInput = document.getElementById('couponCodeInput');
+        const code = codeInput.value.trim();
+        const btn = document.getElementById('applyCouponBtn');
+        const errorEl = document.getElementById('couponError');
+
+        if (!code) {
+            errorEl.textContent = 'Please enter a coupon code';
+            errorEl.classList.remove('hidden');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Applying...';
+        errorEl.classList.add('hidden');
+
+        try {
+            const response = await fetch('{% url "orders:apply_coupon_checkout" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCSRFToken(),
+                },
+                body: `coupon_code=${encodeURIComponent(code)}`
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Show applied coupon
+                document.getElementById('couponForm').classList.add('hidden');
+                document.getElementById('couponApplied').classList.remove('hidden');
+                document.getElementById('appliedCouponCode').textContent = data.coupon_code;
+                document.getElementById('discountCouponCode').textContent = data.coupon_code;
+                updateTotals(data);
+            } else {
+                errorEl.textContent = data.message;
+                errorEl.classList.remove('hidden');
+            }
+        } catch (error) {
+            console.error('Error applying coupon:', error);
+            errorEl.textContent = 'An error occurred. Please try again.';
+            errorEl.classList.remove('hidden');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Apply';
+        }
+    }
+
+    // Remove coupon from checkout
+    async function removeCouponCheckout() {
+        try {
+            const response = await fetch('{% url "orders:remove_coupon_checkout" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCSRFToken(),
+                },
+                body: ''
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Hide applied coupon, show form
+                document.getElementById('couponApplied').classList.add('hidden');
+                document.getElementById('couponForm').classList.remove('hidden');
+                document.getElementById('couponCodeInput').value = '';
+                updateTotals(data);
+            }
+        } catch (error) {
+            console.error('Error removing coupon:', error);
+        }
+    }
+
+    // All available zones data (passed from server)
+    const allZones = {{ all_zones_json|safe }};
+
+    // Initialize zone search on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeZoneSearch();
+        
+        // Setup geolocation button
+        const useLocationBtn = document.getElementById('useLocationBtn');
+        if (useLocationBtn) {
+            useLocationBtn.addEventListener('click', useGeolocation);
+        }
+    });
+
+    // Initialize searchable zone selector
+    function initializeZoneSearch() {
+        const searchInput = document.getElementById('zoneSearch');
+        const dropdown = document.getElementById('zoneDropdown');
+
+        // Populate dropdown with all zones
+        const zoneOptions = allZones.map(zone => `
+            <div class="px-4 py-3 hover:bg-brand-amber/10 cursor-pointer border-b border-gray-100 last:border-b-0"
+                data-zone-id="${zone.id}" data-zone-name="${zone.name}" data-zone-region="${zone.region}"
+                onclick="selectZone(${zone.id}, '${zone.name}', '${zone.region}', '${zone.cost}', '${zone.estimate}')">
+                <p class="font-medium text-gray-900">${zone.name}</p>
+                <p class="text-xs text-gray-600">${zone.region} • ${zone.estimate} • GH₵${zone.cost}</p>
+            </div>
+        `).join('');
+
+        dropdown.innerHTML = zoneOptions;
+
+        // Search functionality
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const options = dropdown.querySelectorAll('[data-zone-id]');
+            let hasResults = false;
+
+            options.forEach(option => {
+                const zoneName = option.dataset.zoneName.toLowerCase();
+                const zoneRegion = option.dataset.zoneRegion.toLowerCase();
+                
+                if (zoneName.includes(searchTerm) || zoneRegion.includes(searchTerm) || !searchTerm) {
+                    option.style.display = 'block';
+                    hasResults = true;
+                } else {
+                    option.style.display = 'none';
+                }
+            });
+
+            if (searchTerm) {
+                dropdown.classList.remove('hidden');
+            }
+        });
+
+        // Show dropdown on focus
+        searchInput.addEventListener('focus', function() {
+            if (this.value === '') {
+                dropdown.classList.remove('hidden');
+            }
+        });
+
+        // Hide dropdown on blur
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+    }
+
+    // Select a zone
+    function selectZone(zoneId, zoneName, zoneRegion, cost, estimate) {
+        // Update hidden input
+        document.getElementById('selectedZoneInput').value = zoneId;
+        document.getElementById('zoneSearch').value = zoneName;
+
+        // Update display card
+        const card = document.getElementById('selectedZoneCard');
+        document.getElementById('selectedZoneName').textContent = zoneName;
+        document.getElementById('selectedZoneInfo').textContent = `${zoneRegion} • ${estimate} • GH₵${cost}`;
+        card.classList.remove('hidden');
+
+        // Update hidden region/city fields for form submission
+        document.getElementById('hiddenRegion').value = zoneRegion;
+        document.getElementById('hiddenCity').value = zoneName;
+
+        // Hide dropdown
+        document.getElementById('zoneDropdown').classList.add('hidden');
+
+        // Update totals
+        updateDeliveryZone(zoneId);
+    }
+
+    // Clear zone selection
+    function clearZoneSelection() {
+        document.getElementById('selectedZoneInput').value = '';
+        document.getElementById('zoneSearch').value = '';
+        document.getElementById('selectedZoneCard').classList.add('hidden');
+        document.getElementById('hiddenRegion').value = '';
+        document.getElementById('hiddenCity').value = '';
+    }
+
+    // Geolocation support
+    function useGeolocation() {
+        if (!navigator.geolocation) {
+            showLocationError('Geolocation is not supported by your browser. Please select your delivery zone manually.');
+            return;
+        }
+
+        const btn = document.getElementById('useLocationBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Getting location...';
+
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                
+                // Find nearest zone (using simple distance calculation)
+                findNearestZone(lat, lng);
+                btn.disabled = false;
+                btn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg> Use My Current Location';
+            },
+            function(error) {
+                let errorMessage = 'Unable to get your location. Please select manually.';
+                
+                // Detect specific error type
+                if (error.code === error.PERMISSION_DENIED) {
+                    errorMessage = 'Location access was denied. To use location-based delivery, please:\n\n1. Click the lock icon in your browser\'s address bar\n2. Enable "Location" permissions\n3. Reload the page\n4. Click "Use My Current Location" again\n\nOr simply select your delivery zone manually below.';
+                } else if (error.code === error.POSITION_UNAVAILABLE) {
+                    errorMessage = 'Your location could not be determined. Please select your delivery zone manually below.';
+                } else if (error.code === error.TIMEOUT) {
+                    errorMessage = 'Location request timed out. Please select your delivery zone manually below.';
+                }
+                
+                showLocationError(errorMessage);
+                btn.disabled = false;
+                btn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg> Use My Current Location';
+            },
+            {
+                timeout: 10000,
+                enableHighAccuracy: true
+            }
+        );
+    }
+
+    // Show location error in a styled notification
+    function showLocationError(message) {
+        const alertBox = document.createElement('div');
+        alertBox.className = 'bg-orange-50 border border-orange-200 rounded-lg p-4 mb-4 text-orange-800 text-sm';
+        alertBox.innerHTML = `
+            <div class="flex gap-3">
+                <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                </svg>
+                <div>
+                    <p class="font-medium">Location Access</p>
+                    <p class="mt-1 whitespace-pre-wrap">${message}</p>
+                </div>
+            </div>
+        `;
+        
+        const zoneSection = document.querySelector('[data-zone-section]') || document.getElementById('zoneSearch').parentElement;
+        zoneSection.insertBefore(alertBox, zoneSection.firstChild);
+        
+        // Auto-remove after 8 seconds
+        setTimeout(() => {
+            if (alertBox.parentElement) {
+                alertBox.remove();
+            }
+        }, 8000);
+    }
+
+    // Find nearest zone based on coordinates (simplified - just select first in major regions)
+    function findNearestZone(lat, lng) {
+        // Simple heuristic: select based on latitude/longitude ranges
+        // Accra: around 5.6°N, -0.2°W
+        // Kumasi: around 6.7°N, -1.6°W
+        
+        let selectedZone = allZones[0];
+        
+        if (lat > 6.4) {
+            // Northern areas
+            selectedZone = allZones.find(z => z.region.includes('Ashanti')) || allZones[0];
+        } else {
+            // Southern areas
+            selectedZone = allZones.find(z => z.region.includes('Greater Accra')) || allZones[0];
+        }
+        
+        selectZone(selectedZone.id, selectedZone.name, selectedZone.region, selectedZone.cost, selectedZone.estimate);
+    }
+
+    // Update delivery zone totals on server and get zone details
+    async function updateDeliveryZone(zoneId) {
+        try {
+            const response = await fetch('{% url "orders:update_delivery_zone" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCSRFToken(),
+                },
+                body: `zone_id=${zoneId}`
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                updateTotals(data);
+            }
+        } catch (error) {
+            console.error('Error updating delivery zone:', error);
+        }
+    }
+
+    // Allow Enter key to submit coupon
+    document.getElementById('couponCodeInput')?.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            applyCouponCheckout();
+        }
+    });
+</script>
+{% endblock %}

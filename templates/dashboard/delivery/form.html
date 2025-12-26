@@ -1,0 +1,171 @@
+{% extends 'dashboard/base.html' %}
+{% load static shop_tags %}
+
+{% block title %}{% if zone %}Edit{% else %}Add{% endif %} Delivery Zone - Admin Dashboard{% endblock %}
+
+{% block page_title %}{% if zone %}Edit{% else %}Add{% endif %} Delivery Zone{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl space-y-6">
+    <!-- Breadcrumb -->
+    <nav class="text-sm text-gray-500">
+        <a href="{% url 'dashboard:delivery_zone_list' %}" class="hover:text-brand-amber">Delivery Zones</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-900">{% if zone %}Edit{% else %}Add{% endif %}</span>
+    </nav>
+
+    <form method="POST" class="space-y-6">
+        {% csrf_token %}
+        
+        <!-- Zone Details -->
+        <div class="bg-white rounded-xl shadow-sm p-6 space-y-6">
+            <h3 class="text-lg font-semibold text-gray-900">Zone Details</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Zone Name *</label>
+                    <input type="text" name="name" value="{{ zone.name|default:'' }}" required
+                           placeholder="e.g., Accra Metro, Kumasi"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Region *</label>
+                    <select name="region" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        <option value="">-- Select a Region --</option>
+                        {% for region in regions %}
+                            <option value="{{ region.id }}" {% if zone.region.id == region.id %}selected{% endif %}>{{ region.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Standard Delivery Section -->
+            <div class="border-t pt-6">
+                <h4 class="text-base font-semibold text-gray-900 mb-4">Standard Delivery Settings</h4>
+                
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Min Days *</label>
+                        <input type="number" name="standard_min_days" value="{{ zone.standard_min_days|default:'3' }}" min="1" required
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Max Days *</label>
+                        <input type="number" name="standard_max_days" value="{{ zone.standard_max_days|default:'7' }}" min="1" required
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Fallback Cost (GH₵)</label>
+                        <input type="number" name="standard_cost" value="{{ zone.standard_cost|default:'20' }}" step="0.01" min="0"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none"
+                               title="Used if no category price is set">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Express Delivery Section -->
+            <div class="border-t pt-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <input type="checkbox" name="express_available" id="express_available" {% if zone.express_available or not zone %}checked{% endif %}
+                           class="w-4 h-4 text-brand-amber border-gray-300 rounded focus:ring-brand-amber">
+                    <label for="express_available" class="text-base font-semibold text-gray-900">Express Delivery Available</label>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Min Days *</label>
+                        <input type="number" name="express_min_days" value="{{ zone.express_min_days|default:'1' }}" min="1" required
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Max Days *</label>
+                        <input type="number" name="express_max_days" value="{{ zone.express_max_days|default:'2' }}" min="1" required
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Fallback Cost (GH₵)</label>
+                        <input type="number" name="express_cost" value="{{ zone.express_cost|default:'50' }}" step="0.01" min="0"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Free Delivery Section -->
+            <div class="border-t pt-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <input type="checkbox" name="free_delivery_enabled" id="free_delivery_enabled" {% if zone.free_delivery_enabled %}checked{% endif %}
+                           class="w-4 h-4 text-brand-amber border-gray-300 rounded focus:ring-brand-amber">
+                    <label for="free_delivery_enabled" class="text-base font-semibold text-gray-900">Enable Free Delivery</label>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Minimum Order Amount (GH₵)</label>
+                    <input type="number" name="free_delivery_min_amount" value="{{ zone.free_delivery_min_amount|default:'' }}" step="0.01" min="0"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none"
+                           placeholder="Leave empty to disable free delivery">
+                </div>
+            </div>
+
+            <!-- Pickup Stations Section -->
+            <div class="border-t pt-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <input type="checkbox" name="has_pickup_stations" id="has_pickup_stations" {% if zone.has_pickup_stations %}checked{% endif %}
+                           class="w-4 h-4 text-brand-amber border-gray-300 rounded focus:ring-brand-amber">
+                    <label for="has_pickup_stations" class="text-base font-semibold text-gray-900">Has Pickup Stations</label>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Number of Stations</label>
+                    <input type="number" name="pickup_station_count" value="{{ zone.pickup_station_count|default:'0' }}" min="0"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+            </div>
+        </div>
+
+        <!-- Category-Based Pricing -->
+        <div class="bg-white rounded-xl shadow-sm p-6 space-y-6">
+            <div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Delivery Prices by Product Category</h3>
+                <p class="text-sm text-gray-500">Set prices for different product sizes. Small, Medium, and Large products can have different delivery fees.</p>
+            </div>
+            
+            <div class="space-y-4">
+                {% for category in categories %}
+                <div class="border border-gray-200 rounded-lg p-4">
+                    <h4 class="font-semibold text-gray-900 mb-1">{{ category.name }}</h4>
+                    <p class="text-xs text-gray-500 mb-4">{{ category.description }}</p>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Standard Cost (GH₵) *</label>
+                            <input type="number" name="price_{{ category.category_type }}" 
+                                   value="{% if current_prices %}{{ current_prices|get_item:category.category_type|get_item:'standard_cost'|default:'' }}{% endif %}" 
+                                   step="0.01" min="0" required
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Express Cost (GH₵)</label>
+                            <input type="number" name="express_price_{{ category.category_type }}" 
+                                   value="{% if current_prices %}{{ current_prices|get_item:category.category_type|get_item:'express_cost'|default:'' }}{% endif %}" 
+                                   step="0.01" min="0"
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none"
+                                   placeholder="Optional - leave empty to use zone default">
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="flex gap-4">
+            <button type="submit" class="bg-brand-amber text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition">
+                {% if zone %}Update{% else %}Create{% endif %} Zone
+            </button>
+            <a href="{% url 'dashboard:delivery_zone_list' %}" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg font-medium hover:bg-gray-300 transition">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

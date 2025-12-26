@@ -1,0 +1,161 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Rewards Management - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+        <h1 class="text-3xl font-bold text-gray-900">Rewards & Loyalty Program</h1>
+        <div class="flex gap-3 mt-4 sm:mt-0">
+            <a href="{% url 'dashboard:reward_settings' %}" class="inline-flex items-center gap-2 bg-brand-amber text-white px-4 py-2 rounded-lg font-medium hover:bg-amber-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                Settings
+            </a>
+            <a href="{% url 'dashboard:manage_reward_products' %}" class="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Add Reward
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Total Users -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium">Users in Rewards Program</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ total_users_with_rewards }}</p>
+                </div>
+                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Points Issued -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium">Points Issued</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ total_points_issued|floatformat:0 }}</p>
+                </div>
+                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Points Redeemed -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium">Points Redeemed</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ total_points_redeemed|floatformat:0 }}</p>
+                </div>
+                <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Rewards -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium">Active Reward Products</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ active_reward_products }}</p>
+                </div>
+                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Top Users by Points -->
+        <div class="lg:col-span-2 bg-white rounded-lg shadow">
+            <div class="p-6 border-b border-gray-200">
+                <h2 class="text-lg font-bold text-gray-900">Top Users by Lifetime Points</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">User</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Tier</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Lifetime Points</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Available</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for user_loyalty in top_users %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4">
+                                <div>
+                                    <p class="font-medium text-gray-900">{{ user_loyalty.user.get_full_name }}</p>
+                                    <p class="text-sm text-gray-500">{{ user_loyalty.user.email }}</p>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+                                    {% if user_loyalty.tier == 'platinum' %}bg-gray-700 text-white
+                                    {% elif user_loyalty.tier == 'gold' %}bg-yellow-100 text-yellow-800
+                                    {% elif user_loyalty.tier == 'silver' %}bg-gray-200 text-gray-800
+                                    {% else %}bg-amber-100 text-amber-800{% endif %}">
+                                    {{ user_loyalty.tier|title }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 font-medium text-gray-900">{{ user_loyalty.lifetime_points }}</td>
+                            <td class="px-6 py-4 font-medium text-green-600">{{ user_loyalty.points }}</td>
+                            <td class="px-6 py-4">
+                                <a href="{% url 'dashboard:user_loyalty_details' user_loyalty.user.id %}" class="text-blue-600 hover:text-blue-800 font-medium">View</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-8 text-center text-gray-500">No users in loyalty program yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">Quick Actions</h2>
+            <div class="space-y-3">
+                <a href="{% url 'dashboard:manage_reward_products' %}" class="block w-full p-4 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition">
+                    <p class="font-semibold text-blue-900">Manage Reward Products</p>
+                    <p class="text-sm text-blue-700">{{ total_redemptions }} redemptions</p>
+                </a>
+                <a href="{% url 'dashboard:reward_settings' %}" class="block w-full p-4 bg-purple-50 hover:bg-purple-100 rounded-lg border border-purple-200 transition">
+                    <p class="font-semibold text-purple-900">Reward Settings</p>
+                    <p class="text-sm text-purple-700">Configure earning rates and tiers</p>
+                </a>
+                <a href="{% url 'dashboard:loyalty_reports' %}" class="block w-full p-4 bg-green-50 hover:bg-green-100 rounded-lg border border-green-200 transition">
+                    <p class="font-semibold text-green-900">View Reports</p>
+                    <p class="text-sm text-green-700">Analytics and performance metrics</p>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

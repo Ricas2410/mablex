@@ -1,0 +1,206 @@
+{% extends 'product_monitor/base.html' %}
+
+{% block content %}
+<div class="px-4 py-6">
+    <!-- Header -->
+    <div class="mb-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Add Product to Monitoring</h1>
+                <p class="mt-1 text-sm text-gray-500">
+                    Select a product to monitor from {{ supplier|title }}
+                </p>
+            </div>
+            <a href="/admin-dashboard/monitor/" 
+               class="text-brand-amber hover:text-yellow-600">
+                ← Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white shadow rounded-lg">
+        <form method="post" class="p-6">
+            {% csrf_token %}
+            
+            <!-- Supplier Selection -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Supplier</label>
+                <select name="supplier" 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-brand-amber focus:border-brand-amber">
+                    <option value="jumia" {% if supplier == 'jumia' %}selected{% endif %}>Jumia</option>
+                    <option value="temu" {% if supplier == 'temu' %}selected{% endif %}>Temu</option>
+                </select>
+            </div>
+
+            <!-- Product Search -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Search Product</label>
+                <input type="text" 
+                       id="product-search"
+                       placeholder="Type product name or SKU..."
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-brand-amber focus:border-brand-amber">
+                <div id="search-results" class="mt-2 max-h-60 overflow-y-auto border border-gray-200 rounded-md hidden"></div>
+            </div>
+
+            <!-- Selected Product -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Selected Product</label>
+                <div id="selected-product" class="p-4 bg-gray-50 rounded-md">
+                    <p class="text-gray-500">Search and select a product above</p>
+                </div>
+            </div>
+
+            <!-- Custom Search Name -->
+            <div class="mb-6">
+                <label for="search_name" class="block text-sm font-medium text-gray-700 mb-2">
+                    Custom Search Name (optional)
+                </label>
+                <input type="text" 
+                       name="search_name"
+                       id="search_name"
+                       placeholder="Leave blank to use product name"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-brand-amber focus:border-brand-amber">
+                <p class="mt-1 text-xs text-gray-500">
+                    Use a different name for searching on the supplier site
+                </p>
+            </div>
+
+            <!-- Hidden Fields -->
+            <input type="hidden" name="product_id" id="product_id" value="">
+
+            <!-- Submit Button -->
+            <div class="flex justify-end space-x-3">
+                <a href="/admin-dashboard/monitor/" 
+                   class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
+                    Cancel
+                </a>
+                <button type="submit" 
+                        id="submit-btn"
+                        disabled
+                        class="px-4 py-2 border border-transparent rounded-md text-white bg-brand-amber hover:bg-yellow-600 disabled:bg-gray-300 disabled:cursor-not-allowed">
+                    Add to Monitoring
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Available Products List -->
+    {% if available_products %}
+    <div class="mt-8 bg-white shadow rounded-lg">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-medium text-gray-900">Or select from available products</h3>
+            <p class="text-sm text-gray-500">
+                Products not yet being monitored from {{ supplier|title }}
+            </p>
+        </div>
+        <div class="divide-y divide-gray-200">
+            {% for product in available_products %}
+            <div class="px-6 py-4 hover:bg-gray-50 cursor-pointer" 
+                 onclick="selectProduct({{ product.id }}, '{{ product.name|escapejs }}', '{{ product.sku|default:"N/A"|escapejs }}', '{{ product.price }}')">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-900">{{ product.name }}</p>
+                        <p class="text-sm text-gray-500">SKU: {{ product.sku|default:"N/A" }}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-medium text-gray-900">₵{{ product.price }}</p>
+                        <p class="text-xs text-gray-500">In stock: {{ product.stock }}</p>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="px-6 py-12 text-center">
+                <p class="text-gray-500">All products are already being monitored from {{ supplier|title }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+let selectedProduct = null;
+
+// Product search
+const searchInput = document.getElementById('product-search');
+const searchResults = document.getElementById('search-results');
+const supplierSelect = document.querySelector('select[name="supplier"]');
+
+searchInput.addEventListener('input', debounce(function() {
+    const query = this.value.trim();
+    const supplier = supplierSelect.value;
+    
+    if (query.length < 2) {
+        searchResults.classList.add('hidden');
+        return;
+    }
+    
+    fetch(`/admin-dashboard/monitor/search/?q=${encodeURIComponent(query)}&supplier=${supplier}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.products.length > 0) {
+                searchResults.innerHTML = data.products.map(product => `
+                    <div class="p-3 hover:bg-gray-50 cursor-pointer border-b last:border-b-0"
+                         onclick="selectProduct(${product.id}, '${product.name.replace(/'/g, "\\'")}', '${product.sku || 'N/A'}', '${product.price}')">
+                        <p class="text-sm font-medium text-gray-900">${product.name}</p>
+                        <p class="text-xs text-gray-500">SKU: ${product.sku || 'N/A'} | Price: ₵${product.price}</p>
+                    </div>
+                `).join('');
+                searchResults.classList.remove('hidden');
+            } else {
+                searchResults.innerHTML = '<div class="p-3 text-sm text-gray-500">No products found</div>';
+                searchResults.classList.remove('hidden');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+}, 300));
+
+// Select product
+function selectProduct(id, name, sku, price) {
+    selectedProduct = { id, name, sku, price };
+    
+    // Update UI
+    document.getElementById('product_id').value = id;
+    document.getElementById('selected-product').innerHTML = `
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="font-medium text-gray-900">${name}</p>
+                <p class="text-sm text-gray-500">SKU: ${sku}</p>
+            </div>
+            <div class="text-right">
+                <p class="font-medium text-gray-900">₵${price}</p>
+            </div>
+        </div>
+    `;
+    
+    // Enable submit button
+    document.getElementById('submit-btn').disabled = false;
+    
+    // Clear search
+    searchInput.value = '';
+    searchResults.classList.add('hidden');
+}
+
+// Debounce helper
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+// Hide search results when clicking outside
+document.addEventListener('click', function(e) {
+    if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+        searchResults.classList.add('hidden');
+    }
+});
+</script>
+{% endblock %}

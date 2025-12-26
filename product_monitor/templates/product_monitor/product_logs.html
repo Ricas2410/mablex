@@ -1,0 +1,194 @@
+{% extends 'product_monitor/base.html' %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8 py-6 max-w-[1400px] mx-auto">
+    <!-- Header -->
+    <div class="mb-4 sm:mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Product Logs</h1>
+                <p class="mt-1 text-xs sm:text-sm text-gray-500 truncate max-w-md">
+                    Monitoring history for {{ supplier_product.product.name }}
+                </p>
+            </div>
+            <a href="/admin-dashboard/monitor/"
+               class="text-brand-amber hover:text-yellow-600 text-sm sm:text-base whitespace-nowrap">
+                ← Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Product Info Card -->
+    <div class="bg-white shadow rounded-lg mb-4 sm:mb-6 p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div class="flex-1 min-w-0">
+                <h2 class="text-base sm:text-lg font-medium text-gray-900 truncate">{{ supplier_product.product.name }}</h2>
+                <p class="text-xs sm:text-sm text-gray-500 mt-1">SKU: {{ supplier_product.product.sku|default:"N/A" }}</p>
+                <p class="text-xs sm:text-sm text-gray-500">Supplier: {{ supplier_product.get_supplier_display }}</p>
+                {% if supplier_product.matched_supplier_name %}
+                    <p class="text-xs sm:text-sm text-gray-500 truncate">Matched: {{ supplier_product.matched_supplier_name }}</p>
+                {% endif %}
+            </div>
+            <div class="flex gap-6 sm:gap-8 sm:text-right">
+                <div>
+                    <p class="text-xs text-gray-500">Local Price</p>
+                    <p class="text-base sm:text-lg font-medium text-gray-900">₵{{ supplier_product.product.price }}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500">Current Stock</p>
+                    <p class="text-base sm:text-lg font-medium">
+                        {% if supplier_product.product.stock > 0 %}
+                            <span class="text-green-600">{{ supplier_product.product.stock }}</span>
+                        {% else %}
+                            <span class="text-red-600">Out</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logs Table -->
+    <div class="bg-white shadow overflow-hidden rounded-lg">
+        <div class="min-w-full divide-y divide-gray-200">
+            <div class="bg-gray-50 px-4 sm:px-6 py-3">
+                <h3 class="text-xs font-medium text-gray-500 uppercase tracking-wider">Change History</h3>
+            </div>
+            <div class="bg-white divide-y divide-gray-200">
+                {% for log in page_obj %}
+                <div class="hover:bg-gray-50">
+                    <div class="px-4 sm:px-6 py-3 sm:py-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div class="flex items-center space-x-3 sm:space-x-4">
+                                <div class="flex-shrink-0">
+                                    {% if log.change_type == 'price' %}
+                                        <svg class="h-5 w-5 sm:h-6 sm:w-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                        </svg>
+                                    {% elif log.change_type == 'stock' %}
+                                        <svg class="h-5 w-5 sm:h-6 sm:w-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                                        </svg>
+                                    {% elif log.change_type == 'not_found' %}
+                                        <svg class="h-5 w-5 sm:h-6 sm:w-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                        </svg>
+                                    {% else %}
+                                        <svg class="h-5 w-5 sm:h-6 sm:w-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    {% endif %}
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-xs sm:text-sm font-medium text-gray-900">
+                                        {{ log.get_change_type_display }}
+                                    </p>
+                                    <p class="text-xs sm:text-sm text-gray-500">
+                                        <span class="hidden sm:inline">{{ log.changed_at|date:"Y-m-d H:i:s" }} ({{ log.changed_at|timesince }} ago)</span>
+                                        <span class="sm:hidden">{{ log.changed_at|date:"m/d H:i" }}</span>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="text-left sm:text-right pl-8 sm:pl-0">
+                                {% if log.old_price and log.new_price %}
+                                    <p class="text-xs sm:text-sm text-gray-900">
+                                        <span class="line-through text-gray-500">₵{{ log.old_price }}</span>
+                                        → ₵{{ log.new_price }}
+                                    </p>
+                                {% endif %}
+                                {% if log.old_stock is not None and log.new_stock is not None %}
+                                    <p class="text-xs sm:text-sm">
+                                        {% if log.old_stock %}<span class="text-green-600">In</span>{% else %}<span class="text-red-600">Out</span>{% endif %}
+                                        →
+                                        {% if log.new_stock %}<span class="text-green-600">In</span>{% else %}<span class="text-red-600">Out</span>{% endif %}
+                                    </p>
+                                {% endif %}
+                                {% if log.fuzzy_match_score %}
+                                    <p class="text-xs text-gray-500 mt-1">
+                                        Match: {{ log.fuzzy_match_score }}%
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if log.notes %}
+                        <div class="mt-2 text-xs text-gray-500">
+                            {{ log.notes }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="px-6 py-12 text-center">
+                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <h3 class="mt-2 text-sm font-medium text-gray-900">No logs yet</h3>
+                    <p class="mt-1 text-sm text-gray-500">No changes have been recorded for this product.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+            <div class="flex-1 flex justify-between sm:hidden">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}" 
+                       class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        Previous
+                    </a>
+                {% endif %}
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}" 
+                       class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        Next
+                    </a>
+                {% endif %}
+            </div>
+            <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                <div>
+                    <p class="text-sm text-gray-700">
+                        Showing
+                        <span class="font-medium">{{ page_obj.start_index }}</span>
+                        to
+                        <span class="font-medium">{{ page_obj.end_index }}</span>
+                        of
+                        <span class="font-medium">{{ page_obj.paginator.count }}</span>
+                        results
+                    </p>
+                </div>
+                <div>
+                    <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+                        {% if page_obj.has_previous %}
+                            <a href="?page={{ page_obj.previous_page_number }}" 
+                               class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                Previous
+                            </a>
+                        {% endif %}
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <span class="relative inline-flex items-center px-4 py-2 border border-brand-amber bg-brand-amber text-sm font-medium text-white">
+                                    {{ num }}
+                                </span>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <a href="?page={{ num }}" 
+                                   class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                    {{ num }}
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% if page_obj.has_next %}
+                            <a href="?page={{ page_obj.next_page_number }}" 
+                               class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                Next
+                            </a>
+                        {% endif %}
+                    </nav>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

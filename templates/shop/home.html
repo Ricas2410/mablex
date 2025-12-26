@@ -1,0 +1,1575 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mablex Store - Quality Products. Shop Smart. Ghana.{% endblock %}
+{% block meta_description %}Mablex Store is your one-stop destination for quality products in Ghana. Shop from a wide range of categories with fast delivery and premium quality guaranteed.{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Remove main padding for homepage - hero sits directly under navbar */
+    main { padding-top: 0 !important; }
+    
+    /* Flash Sale Popup Animation */
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    .flash-popup { animation: slideIn 0.5s ease-out; }
+    .pulse-badge { animation: pulse 2s infinite; }
+    
+    /* Brand Carousel */
+    @keyframes scroll {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+    }
+    .brand-carousel { animation: scroll 25s linear infinite; }
+    .brand-carousel:hover { animation-play-state: paused; }
+    
+    /* Countdown Timer */
+    .countdown-item {
+        background: linear-gradient(135deg, #1a1a1a 0%, #333 100%);
+    }
+    
+    /* Mobile Optimizations for Brands & Categories */
+    @media (max-width: 768px) {
+        .brands-section, .categories-section {
+            position: relative;
+        }
+        
+        .mobile-scroll-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: #e5e7eb #f3f4f6;
+        }
+        
+        .mobile-scroll-container::-webkit-scrollbar {
+            height: 4px;
+        }
+        
+        .mobile-scroll-container::-webkit-scrollbar-track {
+            background: #f3f4f6;
+            border-radius: 2px;
+        }
+        
+        .mobile-scroll-container::-webkit-scrollbar-thumb {
+            background: #e5e7eb;
+            border-radius: 2px;
+        }
+        
+        .mobile-scroll-container::-webkit-scrollbar-thumb:hover {
+            background: #d1d5db;
+        }
+        
+        .brands-grid-mobile {
+            display: flex;
+            gap: 12px;
+            padding: 0 16px 16px;
+            min-width: max-content;
+        }
+        
+        .categories-grid-mobile {
+            display: flex;
+            gap: 12px;
+            padding: 0 16px 16px;
+            min-width: max-content;
+        }
+        
+        .brand-card-mobile {
+            flex-shrink: 0;
+            width: 80px;
+            height: 80px;
+        }
+        
+        .category-card-mobile {
+            flex-shrink: 0;
+            width: 120px;
+        }
+        
+        .collapse-header {
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.3s ease;
+        }
+        
+        .collapse-header:hover {
+            background: rgba(251, 191, 36, 0.05);
+        }
+        
+        .collapse-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .collapse-icon.rotated {
+            transform: rotate(180deg);
+        }
+    }
+    
+    /* Product Carousel Styles */
+    .product-carousel {
+        position: relative;
+    }
+    
+    .product-carousel-container {
+        overflow: hidden;
+    }
+    
+    .product-carousel-track {
+        display: flex;
+        transition: transform 0.5s ease;
+    }
+    
+    .product-carousel-slide {
+        flex-shrink: 0;
+        padding: 0 6px;
+    }
+    
+    @media (max-width: 640px) {
+        .product-carousel-slide {
+            width: 50%;
+        }
+    }
+    
+    @media (min-width: 641px) and (max-width: 768px) {
+        .product-carousel-slide {
+            width: 33.333%;
+        }
+    }
+    
+    @media (min-width: 769px) and (max-width: 1024px) {
+        .product-carousel-slide {
+            width: 25%;
+        }
+    }
+    
+    @media (min-width: 1025px) {
+        .product-carousel-slide {
+            width: 20%;
+        }
+    }
+    
+    .carousel-nav-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 10;
+        background: white;
+        border-radius: 50%;
+        padding: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .carousel-nav-btn:hover {
+        background: #f59e0b;
+        color: white;
+        box-shadow: 0 6px 20px rgba(245,158,11,0.3);
+    }
+    
+    .carousel-nav-btn:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+    
+    .carousel-nav-btn:disabled:hover {
+        background: white;
+        color: inherit;
+    }
+    
+    .carousel-nav-prev {
+        left: -20px;
+    }
+    
+    .carousel-nav-next {
+        right: -20px;
+    }
+    
+    @media (max-width: 768px) {
+        .carousel-nav-prev {
+            left: 5px;
+        }
+        .carousel-nav-next {
+            right: 5px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Dynamic Popup (Flash Sale or Advert) -->
+{% if flash_sale and flash_sale.show_popup or adverts.popup %}
+<div x-data="{ 
+    showPopup: false, 
+    init() {
+        const lastShown = localStorage.getItem('promoPopupShown');
+        const now = Date.now();
+        // Show popup if never shown or more than 24 hours ago
+        if (!lastShown || (now - parseInt(lastShown)) > 86400000) {
+            setTimeout(() => { 
+                this.showPopup = true; 
+                localStorage.setItem('promoPopupShown', now.toString());
+            }, {% if flash_sale %}{{ flash_sale.popup_delay_seconds }}{% elif adverts.popup %}{{ adverts.popup.popup_delay_seconds }}{% else %}3{% endif %}000);
+        }
+    }
+}" x-cloak>
+    <div x-show="showPopup" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        {% if flash_sale and flash_sale.show_popup %}
+        <!-- Flash Sale Popup -->
+        <div class="flash-popup bg-gradient-to-br from-brand-amber via-orange-500 to-red-500 rounded-3xl p-1 max-w-md w-full shadow-2xl">
+            <div class="bg-white rounded-[22px] p-6 text-center relative">
+                <button @click="showPopup = false" class="absolute top-3 right-3 p-2 hover:bg-gray-100 rounded-full transition">
+                    <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+                <div class="pulse-badge inline-flex items-center gap-2 bg-red-500 text-white px-4 py-1.5 rounded-full text-sm font-bold mb-4">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/></svg>
+                    {{ flash_sale.get_promotion_type_display|upper }}
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-2">{{ flash_sale.name }}</h3>
+                <p class="text-gray-600 mb-4">{% if flash_sale.description %}{{ flash_sale.description|truncatewords:15 }}{% else %}Limited time offer! Don't miss out!{% endif %}</p>
+                {% if flash_sale.show_countdown %}
+                <div x-data="countdown('{{ flash_sale.end_date|date:'c' }}')" class="flex justify-center gap-3 mb-6">
+                    <div class="countdown-item text-white px-4 py-2 rounded-lg">
+                        <span class="text-xl font-bold" x-text="hours">00</span>
+                        <span class="text-xs block">HRS</span>
+                    </div>
+                    <div class="countdown-item text-white px-4 py-2 rounded-lg">
+                        <span class="text-xl font-bold" x-text="minutes">00</span>
+                        <span class="text-xs block">MIN</span>
+                    </div>
+                    <div class="countdown-item text-white px-4 py-2 rounded-lg">
+                        <span class="text-xl font-bold" x-text="seconds">00</span>
+                        <span class="text-xs block">SEC</span>
+                    </div>
+                </div>
+                {% endif %}
+                <a href="{% url 'shop:promotion_detail' flash_sale.slug %}" @click="showPopup = false"
+                   class="block w-full bg-gradient-to-r from-brand-amber to-orange-500 text-white py-3 rounded-xl font-bold hover:from-orange-500 hover:to-red-500 transition-all shadow-lg">
+                    Shop {{ flash_sale.discount_percentage }}% OFF Now
+                </a>
+            </div>
+        </div>
+        {% elif adverts.popup %}
+        <!-- Advert Popup -->
+        <div class="flash-popup bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden relative">
+            <button @click="showPopup = false" class="absolute top-3 right-3 z-10 p-2 bg-black/50 hover:bg-black/70 rounded-full transition">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+            <a href="{{ adverts.popup.link }}" @click="showPopup = false">
+                <img src="{{ adverts.popup.image.url }}" alt="{{ adverts.popup.alt_text }}" class="w-full h-auto">
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Hero Section - Compact on Mobile -->
+<section class="relative">
+    {% if hero_images %}
+    <!-- Hero Images Carousel -->
+    <div x-data="{ activeSlide: 0, slides: {{ hero_images|length }} }" 
+         x-init="setInterval(() => { activeSlide = (activeSlide + 1) % slides }, 5000)"
+         class="relative bg-brand-dark overflow-hidden">
+        <div class="flex transition-transform duration-700 ease-in-out" :style="'transform: translateX(-' + (activeSlide * 100) + '%)'">
+            {% for hero_image in hero_images %}
+            <div class="w-full flex-shrink-0 relative">
+                <!-- Mobile: Full-width image with overlay button -->
+                <div class="lg:hidden relative h-[45vh] min-h-[280px] max-h-[400px]">
+                    {% if hero_image.image %}
+                    <img src="{{ hero_image.image.url }}" 
+                         alt="{{ hero_image.title|default:'Hero Image' }}" 
+                         class="absolute inset-0 w-full h-full object-cover">
+                    {% else %}
+                    <div class="absolute inset-0 bg-gradient-to-br from-brand-amber/30 via-purple-600/20 to-brand-dark"></div>
+                    {% endif %}
+                    <!-- Gradient overlay for button visibility -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                    <!-- Floating Shop Button on Mobile - Compact -->
+                    <div class="absolute bottom-3 left-3 right-3 flex gap-2">
+                        <a href="{{ hero_image.button_link|default:'/shop/' }}" 
+                           class="flex-1 inline-flex items-center justify-center gap-1.5 bg-brand-amber text-white py-2 px-4 rounded-lg text-sm font-semibold hover:bg-amber-600 transition shadow-lg">
+                            {{ hero_image.button_text|default:"Shop Now" }}
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </a>
+                        <a href="{% url 'shop:deals' %}" 
+                           class="inline-flex items-center justify-center bg-white/20 backdrop-blur text-white py-2 px-3 rounded-lg text-sm font-semibold hover:bg-white/30 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Desktop: Split Layout -->
+                <div class="hidden lg:block">
+                    <div class="max-w-7xl mx-auto">
+                        <div class="grid grid-cols-2 min-h-[450px]">
+                            <!-- Content Side (Left) -->
+                            <div class="flex items-center px-12 py-16 relative z-10">
+                                <div class="w-full">
+                                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
+                                        {{ hero_image.title|default:site_settings.hero_title|default:"Discover Quality. Shop Smart." }}
+                                    </h1>
+                                    <p class="text-lg text-gray-300 mb-8 max-w-lg leading-relaxed">
+                                        {{ hero_image.subtitle|default:site_settings.hero_subtitle|default:"Explore premium perfumes, beauty essentials, fashionwear, and more." }}
+                                    </p>
+                                    <div class="flex flex-wrap gap-4">
+                                        <a href="{{ hero_image.button_link|default:'/shop/' }}" 
+                                           class="inline-flex items-center gap-2 bg-brand-amber text-white py-3.5 px-8 rounded-xl font-bold hover:bg-amber-600 transition-all shadow-lg shadow-amber-500/20 hover:-translate-y-0.5">
+                                            {{ hero_image.button_text|default:"Shop Now" }}
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                            </svg>
+                                        </a>
+                                        <a href="{% url 'shop:deals' %}" 
+                                           class="inline-flex items-center gap-2 bg-white/10 backdrop-blur text-white py-3.5 px-8 rounded-xl font-bold hover:bg-white/20 transition border border-white/20">
+                                            View Deals
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Image Side (Right) -->
+                            <div class="relative">
+                                {% if hero_image.image %}
+                                <img src="{{ hero_image.image.url }}" 
+                                     alt="{{ hero_image.title|default:'Hero Image' }}" 
+                                     class="absolute inset-0 w-full h-full object-cover">
+                                {% else %}
+                                <div class="absolute inset-0 bg-gradient-to-br from-brand-amber/20 via-purple-600/10 to-brand-dark"></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Navigation Dots -->
+        {% if hero_images|length > 1 %}
+        <div class="absolute bottom-16 lg:bottom-6 left-1/2 -translate-x-1/2 flex space-x-2 z-10">
+            {% for hero_image in hero_images %}
+            <button @click="activeSlide = {{ forloop.counter0 }}"
+                    :class="activeSlide === {{ forloop.counter0 }} ? 'w-8 bg-brand-amber' : 'w-3 bg-white/60'"
+                    class="h-2.5 rounded-full transition-all duration-300"></button>
+            {% endfor %}
+        </div>
+        <!-- Desktop Nav Arrows -->
+        <button @click="activeSlide = activeSlide === 0 ? slides - 1 : activeSlide - 1" 
+                class="hidden lg:block absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 backdrop-blur p-3 rounded-full hover:bg-white transition shadow-lg z-10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+        </button>
+        <button @click="activeSlide = activeSlide === slides - 1 ? 0 : activeSlide + 1"
+                class="hidden lg:block absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 backdrop-blur p-3 rounded-full hover:bg-white transition shadow-lg z-10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+        </button>
+        {% endif %}
+    </div>
+    {% else %}
+    <!-- Default Hero - Compact on Mobile (Fallback when no hero images) -->
+    <div class="relative bg-gradient-to-br from-brand-dark via-gray-900 to-brand-dark overflow-hidden">
+        <!-- Mobile: Compact hero with gradient background and buttons -->
+        <div class="lg:hidden relative h-[40vh] min-h-[250px] max-h-[350px]">
+            <div class="absolute inset-0 bg-gradient-to-br from-brand-amber/30 via-purple-600/20 to-brand-dark">
+                <div class="absolute top-1/4 right-1/4 w-32 h-32 bg-brand-amber/30 rounded-full blur-3xl"></div>
+                <div class="absolute bottom-1/4 left-1/4 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl"></div>
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+            <!-- Floating buttons on mobile - Compact -->
+            <div class="absolute bottom-3 left-3 right-3 flex gap-2">
+                <a href="{{ site_settings.hero_button_link|default:'/shop/' }}" 
+                   class="flex-1 inline-flex items-center justify-center gap-1.5 bg-brand-amber text-white py-2 px-4 rounded-lg text-sm font-semibold hover:bg-amber-600 transition shadow-lg">
+                    {{ site_settings.hero_button_text|default:"Shop Now" }}
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                </a>
+                <a href="{% url 'shop:deals' %}" 
+                   class="inline-flex items-center justify-center bg-white/20 backdrop-blur text-white py-2 px-3 rounded-lg text-sm font-semibold hover:bg-white/30 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Desktop: Full split layout -->
+        <div class="hidden lg:block">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-2 min-h-[450px]">
+                    <!-- Content Side -->
+                    <div class="flex items-center px-12 py-16 relative z-10">
+                        <div class="w-full">
+                            <span class="inline-flex items-center gap-2 bg-brand-amber/20 text-brand-amber px-4 py-1.5 rounded-full text-sm font-semibold mb-6">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                                </svg>
+                                New Season Collection
+                            </span>
+                            <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
+                                {{ site_settings.hero_title|default:"Discover Quality. Shop Smart." }}
+                            </h1>
+                            <p class="text-lg text-gray-300 mb-8 max-w-lg leading-relaxed">
+                                {{ site_settings.hero_subtitle|default:"Explore premium perfumes, beauty essentials, fashionwear, and more — all delivered with speed and care." }}
+                            </p>
+                            <div class="flex flex-wrap gap-4">
+                                <a href="{{ site_settings.hero_button_link|default:'/shop/' }}" 
+                                   class="inline-flex items-center gap-2 bg-brand-amber text-white py-3.5 px-8 rounded-xl font-bold hover:bg-amber-600 transition-all shadow-lg shadow-amber-500/20 hover:-translate-y-0.5">
+                                    {{ site_settings.hero_button_text|default:"Shop Now" }}
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                    </svg>
+                                </a>
+                                <a href="{% url 'shop:deals' %}" 
+                                   class="inline-flex items-center gap-2 bg-white/10 backdrop-blur text-white py-3.5 px-8 rounded-xl font-bold hover:bg-white/20 transition border border-white/20">
+                                    View Deals
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Image Side -->
+                    <div class="relative">
+                        {% if site_settings.hero_image %}
+                        <img src="{{ site_settings.hero_image.url }}" 
+                             alt="{{ site_settings.hero_title|default:'Hero Image' }}" 
+                             class="absolute inset-0 w-full h-full object-cover">
+                        {% else %}
+                        <div class="absolute inset-0 bg-gradient-to-br from-brand-amber/20 via-purple-600/10 to-brand-dark">
+                            <div class="absolute top-1/4 right-1/4 w-32 h-32 bg-brand-amber/30 rounded-full blur-3xl"></div>
+                            <div class="absolute bottom-1/4 left-1/4 w-48 h-48 bg-purple-500/20 rounded-full blur-3xl"></div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Top Brands Section - Marquee Style -->
+{% if brands %}
+<section class="py-4 bg-gradient-to-b from-gray-50 to-white overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+        <!-- Header -->
+        <div class="text-center mb-6">
+            <div class="inline-flex items-center gap-2 bg-brand-amber/10 text-brand-amber px-4 py-1.5 rounded-full text-sm font-bold mb-3">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                </svg>
+                TRUSTED BRANDS
+            </div>
+            <h2 class="text-2xl md:text-3xl font-bold text-brand-dark">Shop Top Brands</h2>
+        </div>
+        
+        <!-- Marquee Container -->
+        <div class="relative">
+            <!-- Gradient Fade Left -->
+            <div class="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-gray-50 to-transparent z-10 pointer-events-none"></div>
+            <!-- Gradient Fade Right -->
+            <div class="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-gray-50 to-transparent z-10 pointer-events-none"></div>
+            
+            <!-- Scrolling Brands -->
+            <div class="overflow-hidden">
+                <div class="brand-carousel flex items-center gap-8 py-4" style="width: max-content;">
+                    <!-- First set of brands -->
+                    {% for brand in brands %}
+                    <a href="{% url 'shop:shop' %}?brand={{ brand.slug }}" 
+                       class="group flex-shrink-0 bg-white rounded-xl shadow-sm hover:shadow-lg border border-gray-100 hover:border-brand-amber/40 px-6 py-4 flex items-center justify-center transition-all duration-300 hover:-translate-y-1 min-w-[120px]">
+                        {% if brand.logo %}
+                        <img src="{{ brand.logo.url }}" alt="{{ brand.name }}" class="h-10 md:h-12 w-auto object-contain transition duration-300">
+                        {% else %}
+                        <span class="font-bold text-gray-700 group-hover:text-brand-amber text-sm md:text-base text-center transition">{{ brand.name }}</span>
+                        {% endif %}
+                    </a>
+                    {% endfor %}
+                    <!-- Duplicate for seamless loop -->
+                    {% for brand in brands %}
+                    <a href="{% url 'shop:shop' %}?brand={{ brand.slug }}" 
+                       class="group flex-shrink-0 bg-white rounded-xl shadow-sm hover:shadow-lg border border-gray-100 hover:border-brand-amber/40 px-6 py-4 flex items-center justify-center transition-all duration-300 hover:-translate-y-1 min-w-[120px]">
+                        {% if brand.logo %}
+                        <img src="{{ brand.logo.url }}" alt="{{ brand.name }}" class="h-10 md:h-12 w-auto object-contain transition duration-300">
+                        {% else %}
+                        <span class="font-bold text-gray-700 group-hover:text-brand-amber text-sm md:text-base text-center transition">{{ brand.name }}</span>
+                        {% endif %}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Featured Categories -->
+<section class="py-4 lg:py-6 categories-section" x-data="{ categoriesOpen: true }">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+        <!-- Desktop Header / Mobile Collapsible Header -->
+        <div class="hidden sm:block text-center mb-8">
+            <h2 class="text-2xl md:text-3xl font-bold text-brand-dark">Shop by Category</h2>
+            <p class="text-gray-500 mt-2">Browse our curated collection</p>
+        </div>
+        
+        <!-- Mobile Collapsible Header -->
+        <div class="sm:hidden">
+            <div @click="categoriesOpen = !categoriesOpen" 
+                 class="collapse-header flex items-center justify-between p-4 -mx-4 rounded-xl">
+                <div>
+                    <h2 class="text-lg font-bold text-brand-dark">Shop by Category</h2>
+                    <p class="text-gray-500 text-sm mt-1">Browse our curated collection</p>
+                </div>
+                <svg class="w-5 h-5 text-gray-400 collapse-icon" :class="{ 'rotated': categoriesOpen }" 
+                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </div>
+        </div>
+        
+        <!-- Desktop Categories Grid -->
+        <div class="hidden sm:block">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 md:gap-4">
+                {% for category in categories %}
+                <a href="{% url 'shop:category' slug=category.slug %}" 
+                   class="group bg-white rounded-2xl shadow-[0_2px_15px_rgba(0,0,0,0.06)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.12)] transition-all duration-300 overflow-hidden border border-gray-100 hover:border-brand-amber/30">
+                    <div class="aspect-square bg-gradient-to-br from-gray-50 to-gray-100 relative overflow-hidden">
+                        {% if category.image %}
+                        <img src="{{ category.image.url }}" alt="{{ category.name }}" 
+                             class="w-full h-full object-cover group-hover:scale-110 transition duration-500"
+                             loading="lazy">
+                        {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-gray-300">
+                            <svg class="w-12 h-12 group-hover:text-brand-amber transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="p-3 text-center bg-white">
+                        <h3 class="font-semibold text-gray-900 group-hover:text-brand-amber transition text-sm">{{ category.name }}</h3>
+                    </div>
+                </a>
+                {% empty %}
+                <div class="col-span-full text-center py-8 text-gray-500">No categories available</div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Mobile Horizontal Scroll -->
+        <div x-show="categoriesOpen" x-transition:enter="transition ease-out duration-300" 
+             x-transition:enter-start="opacity-0 max-h-0" x-transition:enter-end="opacity-100 max-h-96"
+             x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 max-h-96" x-transition:leave-end="opacity-0 max-h-0"
+             class="sm:hidden mobile-scroll-container">
+            <div class="categories-grid-mobile">
+                {% for category in categories %}
+                <a href="{% url 'shop:category' slug=category.slug %}" 
+                   class="category-card-mobile group bg-white rounded-2xl shadow-[0_2px_15px_rgba(0,0,0,0.06)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.12)] transition-all duration-300 overflow-hidden border border-gray-100 hover:border-brand-amber/30">
+                    <div class="aspect-square bg-gradient-to-br from-gray-50 to-gray-100 relative overflow-hidden">
+                        {% if category.image %}
+                        <img src="{{ category.image.url }}" alt="{{ category.name }}" 
+                             class="w-full h-full object-cover group-hover:scale-110 transition duration-500"
+                             loading="lazy">
+                        {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-gray-300">
+                            <svg class="w-8 h-8 group-hover:text-brand-amber transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="p-2 text-center bg-white">
+                        <h3 class="font-semibold text-gray-900 group-hover:text-brand-amber transition text-xs">{{ category.name }}</h3>
+                    </div>
+                </a>
+                {% empty %}
+                <div class="text-center py-4 text-gray-500 px-4">No categories available</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Flash Deals / On Sale Section -->
+{% if on_sale_products %}
+<section class="py-4 lg:py-6 bg-gradient-to-r from-red-500 via-orange-500 to-brand-amber">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-3">
+            <div class="flex items-center gap-4">
+                <div class="bg-white/20 backdrop-blur rounded-xl p-3">
+                    <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-white">Flash Deals</h2>
+                    <p class="text-white/80">Limited time offers - Don't miss out!</p>
+                </div>
+            </div>
+            <a href="{% url 'shop:flash_sale' %}" class="bg-white text-brand-amber px-6 py-2.5 rounded-xl font-bold hover:bg-gray-100 transition shadow-lg flex items-center gap-2">
+                View All Deals
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 md:gap-3">
+            {% for product in on_sale_products %}
+            {% include 'shop/includes/product_card_compact.html' with product=product %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Featured Products Carousel -->
+{% if featured_products %}
+<section class="py-4 lg:py-6 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+        <div class="flex justify-between items-center mb-4">
+            <div>
+                <h2 class="text-2xl md:text-3xl font-bold text-brand-dark">Featured Products</h2>
+                <p class="text-gray-500 mt-1">Handpicked just for you</p>
+            </div>
+            <a href="{% url 'shop:shop' %}?featured=true" class="hidden sm:flex items-center gap-2 bg-brand-dark text-white px-5 py-2.5 rounded-xl font-medium hover:bg-black transition">
+                View All
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+        
+        <!-- Products Grid - 6 cols PC, 5 laptop, 4 tablet, 2 mobile -->
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3">
+            {% for product in featured_products %}
+            {% include 'shop/includes/product_card_grid.html' with product=product %}
+            {% endfor %}
+        </div>
+        
+        <div class="sm:hidden text-center mt-6">
+            <a href="{% url 'shop:shop' %}?featured=true" class="inline-flex items-center gap-2 text-brand-amber font-semibold">
+                View All Featured
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Promo Banners Grid -->
+{% if promo_banners %}
+<section class="py-8 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {% for banner in promo_banners %}
+            <a href="{{ banner.link|default:'#' }}" class="relative rounded-2xl overflow-hidden group h-48">
+                {% if banner.image %}
+                <img src="{{ banner.image.url }}" alt="{{ banner.title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                {% else %}
+                <div class="w-full h-full bg-gradient-to-br from-brand-dark to-gray-700"></div>
+                {% endif %}
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex items-end p-5">
+                    <div>
+                        <h3 class="text-white font-bold text-lg">{{ banner.title }}</h3>
+                        {% if banner.subtitle %}
+                        <p class="text-gray-200 text-sm">{{ banner.subtitle }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Trending Products Carousel -->
+{% if trending_products %}
+<section class="py-4 lg:py-6 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+        <div class="flex justify-between items-center mb-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-brand-amber to-orange-500 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-brand-dark">Trending Now</h2>
+                    <p class="text-gray-500 mt-1">What everyone's buying</p>
+                </div>
+            </div>
+            <a href="{% url 'shop:shop' %}?trending=true" class="hidden sm:flex items-center gap-2 text-brand-amber font-semibold hover:text-amber-600 transition">
+                View All
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+        
+        <!-- Products Grid - 6 cols PC, 5 laptop, 4 tablet, 2 mobile -->
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3">
+            {% for product in trending_products %}
+            {% include 'shop/includes/product_card_grid.html' with product=product %}
+            {% endfor %}
+        </div>
+        
+        <div class="sm:hidden text-center mt-6">
+            <a href="{% url 'shop:shop' %}?trending=true" class="inline-flex items-center gap-2 text-brand-amber font-semibold">
+                View All Trending
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Friday/Weekend Deals Banner -->
+<section class="py-6 bg-gradient-to-r from-brand-dark via-gray-900 to-brand-dark">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-8">
+            <div class="text-center lg:text-left">
+                <span class="inline-block bg-brand-amber/20 text-brand-amber px-4 py-1.5 rounded-full text-sm font-bold mb-4">
+                    WEEKEND SPECIAL
+                </span>
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-3">Friday & Weekend Deals</h2>
+                <p class="text-gray-300 text-lg max-w-md">Get exclusive discounts every Friday through Sunday. Save up to 40% on selected items!</p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-4">
+                <a href="{% url 'shop:shop' %}" class="bg-brand-amber text-white px-8 py-4 rounded-xl font-bold hover:bg-amber-600 transition shadow-xl shadow-brand-amber/20 text-center">
+                    Shop Weekend Deals
+                </a>
+                <a href="{% url 'shop:shop' %}" class="border-2 border-white/30 text-white px-8 py-4 rounded-xl font-bold hover:bg-white/10 transition text-center">
+                    Browse All Products
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- New Arrivals Carousel -->
+{% if new_arrivals %}
+<section class="py-4 lg:py-6 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+        <div class="flex justify-between items-center mb-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-green-500 to-emerald-600 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-brand-dark">New Arrivals</h2>
+                    <p class="text-gray-500 mt-1">Fresh products just landed</p>
+                </div>
+            </div>
+            <a href="{% url 'shop:shop' %}?sort=-created_at" class="hidden sm:flex items-center gap-2 text-brand-amber font-semibold hover:text-amber-600 transition">
+                View All
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+        
+        <!-- Carousel -->
+        <div class="product-carousel" x-data="productCarousel({{ new_arrivals|length }}, 'new_arrivals')">
+            <div class="product-carousel-container">
+                <div class="product-carousel-track" :style="'transform: translateX(-' + (currentSlide * slideWidth) + '%)'">
+                    {% for product in new_arrivals %}
+                    <div class="product-carousel-slide">
+                        {% include 'shop/includes/product_card_grid.html' with product=product %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Navigation Arrows -->
+            <button @click="prev()" :disabled="currentSlide === 0" 
+                    class="carousel-nav-btn carousel-nav-prev hidden md:flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <button @click="next()" :disabled="currentSlide >= maxSlide" 
+                    class="carousel-nav-btn carousel-nav-next hidden md:flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+            
+            <!-- Carousel Indicators -->
+            <div class="flex justify-center mt-4 gap-2">
+                <template x-for="i in Math.ceil(totalSlides / slidesPerView)" :key="i">
+                    <button @click="goTo(i - 1)" 
+                            :class="currentSlide === i - 1 ? 'w-6 bg-brand-amber' : 'w-2 bg-gray-300'"
+                            class="h-2 rounded-full transition-all duration-300"></button>
+                </template>
+            </div>
+        </div>
+        
+        <div class="sm:hidden text-center mt-6">
+            <a href="{% url 'shop:shop' %}?sort=-created_at" class="inline-flex items-center gap-2 text-brand-amber font-semibold">
+                View All New Arrivals
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Deals You Don't Want to Miss - High Discount Products -->
+{% if mega_deals %}
+<section class="py-4 lg:py-6 bg-gradient-to-br from-red-50 via-orange-50 to-amber-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+        <div class="flex justify-between items-center mb-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-red-500 to-orange-500 p-2.5 rounded-xl animate-pulse">
+                    <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-gray-900">Deals You Don't Want to Miss</h2>
+                    <p class="text-gray-600 mt-1">Up to <span class="text-red-500 font-bold">80% OFF</span> on selected items</p>
+                </div>
+            </div>
+            <a href="{% url 'shop:deals' %}" class="hidden sm:flex items-center gap-2 bg-gradient-to-r from-red-500 to-orange-500 text-white px-4 py-2 rounded-lg font-semibold hover:from-red-600 hover:to-orange-600 transition">
+                View All Deals
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+        
+        <!-- Products Grid - 6 cols PC, 5 laptop, 4 tablet, 2 mobile -->
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3">
+            {% for product in mega_deals %}
+            {% include 'shop/includes/product_card_grid.html' with product=product %}
+            {% endfor %}
+        </div>
+        
+        <div class="sm:hidden text-center mt-6">
+            <a href="{% url 'shop:deals' %}" class="inline-flex items-center gap-2 bg-gradient-to-r from-red-500 to-orange-500 text-white px-6 py-2 rounded-lg font-semibold">
+                View All Deals
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Best Sellers & Recently Viewed - Dark Background Section -->
+<section class="py-6 lg:py-8 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-6">
+        
+        <!-- Best Sellers -->
+        {% if best_sellers %}
+        <div>
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-br from-amber-400 to-orange-500 p-2.5 rounded-xl">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-bold text-white">Best Sellers</h2>
+                        <p class="text-gray-400 mt-1">Our most popular products</p>
+                    </div>
+                </div>
+                <a href="{% url 'shop:shop' %}?sort=popular" class="hidden sm:flex items-center gap-2 text-brand-amber font-semibold hover:text-amber-400 transition">
+                    View All
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </a>
+            </div>
+            
+            <!-- Products Grid - 6 cols PC, 5 laptop, 4 tablet, 2 mobile -->
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3">
+                {% for product in best_sellers %}
+                {% include 'shop/includes/product_card_grid.html' with product=product %}
+                {% endfor %}
+            </div>
+            
+            <div class="sm:hidden text-center mt-6">
+                <a href="{% url 'shop:shop' %}?sort=popular" class="inline-flex items-center gap-2 text-brand-amber font-semibold">
+                    View All Best Sellers
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Recently Viewed -->
+        <div x-data="recentlyViewedGrid()" 
+             x-init="loadProducts()"
+             x-show="products.length > 0" 
+             x-cloak>
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-br from-blue-500 to-cyan-600 p-2.5 rounded-xl">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-bold text-white">Recently Viewed</h2>
+                        <p class="text-gray-400 mt-1">Continue where you left off</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Products Grid - 6 cols PC, 5 laptop, 4 tablet, 2 mobile -->
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3">
+                <template x-for="product in products" :key="product.id">
+                    <div class="group bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden border border-gray-100 hover:border-brand-amber/30">
+                        <a :href="product.url" class="block">
+                            <div class="aspect-square bg-gray-50 relative overflow-hidden">
+                                <img :src="product.image" :alt="product.name" 
+                                     class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                     loading="lazy">
+                                <template x-if="product.sale_price">
+                                    <span class="absolute top-1 left-1 bg-orange-500 text-white text-[8px] sm:text-[9px] font-bold px-1 py-0.5 rounded">
+                                        SALE
+                                    </span>
+                                </template>
+                            </div>
+                            <div class="p-2">
+                                <h3 class="text-gray-800 group-hover:text-brand-amber transition text-[11px] sm:text-xs font-medium line-clamp-2 leading-tight min-h-[28px] sm:min-h-[32px]" x-text="product.name"></h3>
+                                <div class="mt-1 flex items-baseline gap-1 flex-wrap">
+                                    <span class="text-sm font-bold text-gray-900">GH₵<span x-text="product.sale_price || product.price"></span></span>
+                                    <template x-if="product.sale_price">
+                                        <span class="text-[9px] sm:text-[10px] text-gray-400 line-through">GH₵<span x-text="product.price"></span></span>
+                                    </template>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </template>
+            </div>
+        </div>
+        
+    </div>
+</section>
+
+<!-- Admin-Managed Homepage Sections (Jumia-style) -->
+{% for section in homepage_sections %}
+{% include 'shop/includes/homepage_section.html' with section=section %}
+
+<!-- Optional: Insert promotional banner between sections -->
+{% if forloop.counter == 2 and adverts.homepage_middle %}
+<section class="py-4 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
+        <a href="{{ adverts.homepage_middle.link }}" class="block">
+            <picture>
+                {% if adverts.homepage_middle.mobile_image %}
+                <source media="(max-width: 768px)" srcset="{{ adverts.homepage_middle.mobile_image.url }}">
+                {% endif %}
+                <img src="{{ adverts.homepage_middle.image.url }}" alt="{{ adverts.homepage_middle.alt_text }}" 
+                     class="w-full h-auto rounded-lg shadow-sm">
+            </picture>
+        </a>
+    </div>
+</section>
+{% endif %}
+{% endfor %}
+
+<!-- Shop by Category - Jumia Style -->
+{% if categories_with_products %}
+{% for cat_data in categories_with_products %}
+<section class="py-6 lg:py-8 {% cycle 'bg-white' 'bg-gray-50' %}">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
+        <!-- Category Header -->
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+                {% if cat_data.category.image %}
+                <div class="w-10 h-10 rounded-lg overflow-hidden bg-brand-amber/10 flex-shrink-0">
+                    <img src="{{ cat_data.category.image.url }}" alt="{{ cat_data.category.name }}" class="w-full h-full object-cover">
+                </div>
+                {% else %}
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-brand-amber to-orange-500 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                    </svg>
+                </div>
+                {% endif %}
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-brand-dark">{{ cat_data.category.name }}</h2>
+                    {% if cat_data.category.description %}
+                    <p class="text-xs text-gray-500 hidden sm:block">{{ cat_data.category.description|truncatewords:8 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            <a href="{% url 'shop:category' cat_data.category.slug %}" 
+               class="flex items-center gap-1 text-sm font-semibold text-brand-amber hover:text-amber-600 transition">
+                <span class="hidden sm:inline">See All</span>
+                <span class="sm:hidden">All</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+        
+        <!-- Products Carousel -->
+        <div class="relative" x-data="{ scrollPos: 0, maxScroll: 0, init() { this.updateMaxScroll() }, updateMaxScroll() { const el = this.$refs.scroll; this.maxScroll = el.scrollWidth - el.clientWidth; } }">
+            <!-- Left Arrow -->
+            <button @click="$refs.scroll.scrollBy({left: -300, behavior: 'smooth'}); setTimeout(() => scrollPos = $refs.scroll.scrollLeft, 300)"
+                    x-show="scrollPos > 0"
+                    class="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg rounded-full p-2 hover:bg-brand-amber hover:text-white transition hidden md:flex">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            
+            <!-- Right Arrow -->
+            <button @click="$refs.scroll.scrollBy({left: 300, behavior: 'smooth'}); setTimeout(() => scrollPos = $refs.scroll.scrollLeft, 300)"
+                    x-show="scrollPos < maxScroll - 10"
+                    class="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg rounded-full p-2 hover:bg-brand-amber hover:text-white transition hidden md:flex">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+            
+            <!-- Scrollable Products -->
+            <div x-ref="scroll" 
+                 @scroll="scrollPos = $event.target.scrollLeft"
+                 class="flex gap-3 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory scroll-smooth" 
+                 style="-webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none;">
+                {% for product in cat_data.products %}
+                <div class="flex-shrink-0 w-[140px] sm:w-[160px] md:w-[180px] snap-start">
+                    {% include 'shop/includes/product_card_grid.html' with product=product %}
+                </div>
+                {% endfor %}
+                <!-- View All Card -->
+                <a href="{% url 'shop:category' cat_data.category.slug %}" 
+                   class="flex-shrink-0 w-[140px] sm:w-[160px] md:w-[180px] snap-start bg-gradient-to-br from-brand-amber/10 to-orange-100 rounded-lg border-2 border-dashed border-brand-amber/30 hover:border-brand-amber transition flex flex-col items-center justify-center min-h-[200px] group">
+                    <div class="w-12 h-12 rounded-full bg-brand-amber/20 flex items-center justify-center mb-3 group-hover:bg-brand-amber group-hover:scale-110 transition">
+                        <svg class="w-6 h-6 text-brand-amber group-hover:text-white transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                    <span class="text-sm font-semibold text-brand-amber">View All</span>
+                    <span class="text-xs text-gray-500 mt-1">in {{ cat_data.category.name }}</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endfor %}
+{% endif %}
+
+<!-- Browse All Products CTA -->
+<section class="py-8 bg-gradient-to-r from-brand-dark to-gray-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 text-center">
+        <h2 class="text-2xl font-bold text-white mb-2">Can't Find What You're Looking For?</h2>
+        <p class="text-gray-300 mb-6">Browse our complete catalog of {{ all_products_count }}+ products</p>
+        <a href="{% url 'shop:shop' %}" class="inline-flex items-center gap-2 bg-brand-amber text-white px-8 py-3 rounded-lg font-semibold hover:bg-amber-600 transition shadow-lg">
+            Browse All Products
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+            </svg>
+        </a>
+    </div>
+</section>
+
+<!-- SEO Content Section -->
+{% if seo_content %}
+<section class="py-8 lg:py-10 bg-gray-50 border-t border-gray-200" x-data="{ expanded: {{ seo_content.show_expanded|yesno:'true,false' }} }">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+        {% if seo_content.title %}
+        <h2 class="text-xl font-bold text-brand-dark mb-4">{{ seo_content.title }}</h2>
+        {% endif %}
+        <div class="prose prose-gray max-w-none">
+            <div class="relative" :class="{ 'max-h-[{{ seo_content.max_height_collapsed }}px] overflow-hidden': !expanded }">
+                <div class="text-gray-600 text-sm leading-relaxed">
+                    {{ seo_content.content|safe }}
+                </div>
+                <div x-show="!expanded" class="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-gray-50 to-transparent"></div>
+            </div>
+            <button @click="expanded = !expanded" 
+                    class="mt-4 text-brand-amber font-medium flex items-center gap-1 hover:text-amber-600 transition">
+                <span x-text="expanded ? 'Show Less' : 'Read More'"></span>
+                <svg class="w-4 h-4 transition-transform" :class="{ 'rotate-180': expanded }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+</section>
+{% else %}
+<!-- Default SEO Content for Page Ranking -->
+<section class="py-8 lg:py-10 bg-gray-50 border-t border-gray-200" x-data="{ expanded: false }">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+        <h2 class="text-xl font-bold text-brand-dark mb-4">Shop Quality Products at Mablex Store Ghana</h2>
+        <div class="prose prose-gray max-w-none">
+            <div class="relative" :class="{ 'max-h-[200px] overflow-hidden': !expanded }">
+                <div class="text-gray-600 text-sm leading-relaxed space-y-4">
+                    <p><strong>Welcome to Mablex Store</strong> – your premier online shopping destination in Ghana for authentic perfumes, beauty products, fashion, electronics, and lifestyle essentials. We are committed to delivering quality products with fast, reliable delivery across Accra, Kumasi, Takoradi, Tamale, and all regions of Ghana.</p>
+                    
+                    <h3 class="text-lg font-semibold text-gray-800">Why Choose Mablex Store for Online Shopping in Ghana?</h3>
+                    <p>At Mablex Store, we understand the needs of Ghanaian shoppers. We offer a curated selection of premium products including designer perfumes from top brands, skincare and beauty essentials, trendy fashion wear for men, women, and kids, quality electronics, and home accessories. Our commitment to authenticity means every product is genuine and backed by our quality guarantee.</p>
+                    
+                    <h3 class="text-lg font-semibold text-gray-800">Fast Delivery Across Ghana</h3>
+                    <p>Experience same-day and next-day delivery in Accra and express shipping to all major cities including Kumasi, Tema, Takoradi, Cape Coast, Tamale, Sunyani, and beyond. We partner with reliable courier services to ensure your orders arrive safely and on time.</p>
+                    
+                    <h3 class="text-lg font-semibold text-gray-800">Secure Payment Options</h3>
+                    <p>Shop with confidence using Mobile Money (MTN, Vodafone Cash, AirtelTigo Money), Visa/Mastercard, or convenient Cash on Delivery. All transactions are secured with bank-level encryption through Paystack.</p>
+                    
+                    <h3 class="text-lg font-semibold text-gray-800">Shop Premium Fragrances Online</h3>
+                    <p>Discover our extensive collection of original perfumes for men and women. From classic scents to the latest designer fragrances, we stock authentic perfumes including Creed, Tom Ford, Chanel, Dior, Versace, and many more. Each perfume comes with authenticity guarantee.</p>
+                    
+                    <h3 class="text-lg font-semibold text-gray-800">Quality Beauty & Skincare Products</h3>
+                    <p>Transform your skincare routine with our range of body lotions, creams, serums, and beauty accessories. We carry trusted brands suitable for all skin types, including products specifically formulated for African skin.</p>
+                    
+                    <h3 class="text-lg font-semibold text-gray-800">Trendy Fashion for Every Occasion</h3>
+                    <p>Stay stylish with our latest fashion collection featuring casual wear, formal attire, footwear, and accessories. Whether you're shopping for yourself or looking for the perfect gift, Mablex Store has you covered.</p>
+                    
+                    <p>Start shopping now and enjoy the best online shopping experience in Ghana. Free delivery on orders over GH₵100. Easy returns within 7 days. 24/7 customer support available via WhatsApp. Join thousands of satisfied customers who trust Mablex Store for quality products at competitive prices.</p>
+                </div>
+                <div x-show="!expanded" class="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-gray-50 to-transparent"></div>
+            </div>
+            <button @click="expanded = !expanded" 
+                    class="mt-4 text-brand-amber font-medium flex items-center gap-1 hover:text-amber-600 transition">
+                <span x-text="expanded ? 'Show Less' : 'Read More'"></span>
+                <svg class="w-4 h-4 transition-transform" :class="{ 'rotate-180': expanded }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Why Shop With Us -->
+<section class="py-12 lg:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+        <h2 class="text-2xl md:text-3xl font-bold text-brand-dark mb-8 text-center">Why Shop With Mablex Store?</h2>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-brand-amber bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-brand-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">Fast Delivery</h3>
+                <p class="text-sm text-gray-500">Receive orders quickly and reliably across Ghana</p>
+            </div>
+            <div class="text-center">
+                <div class="w-16 h-16 bg-brand-amber bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-brand-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">Secure Payments</h3>
+                <p class="text-sm text-gray-500">Mobile Money and card payments powered by Paystack</p>
+            </div>
+            <div class="text-center">
+                <div class="w-16 h-16 bg-brand-amber bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-brand-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                    </svg>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">Quality Guaranteed</h3>
+                <p class="text-sm text-gray-500">Only premium and verified products</p>
+            </div>
+            <div class="text-center">
+                <div class="w-16 h-16 bg-brand-amber bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-brand-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">Customer Support</h3>
+                <p class="text-sm text-gray-500">Friendly and fast assistance anytime</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Newsletter Section -->
+<section class="py-12 lg:py-16 bg-brand-dark">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-12 text-center">
+        <h2 class="text-2xl md:text-3xl font-bold text-white mb-4">Stay Updated</h2>
+        <p class="text-gray-300 mb-8">Don't miss new arrivals and exclusive deals! Join our mailing list.</p>
+        <form action="{% url 'shop:newsletter_subscribe' %}" method="POST" class="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
+            {% csrf_token %}
+            <input type="email" name="email" placeholder="Enter your email" required
+                   class="flex-1 px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-amber">
+            <button type="submit" class="bg-brand-amber text-white px-6 py-3 rounded-lg font-semibold hover:bg-amber-600 transition">
+                Subscribe
+            </button>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Product Carousel Component - Manual Navigation with Swipe Support
+function productCarousel(totalItems, carouselId) {
+    return {
+        currentSlide: 0,
+        totalSlides: totalItems,
+        slidesPerView: 5,
+        slideWidth: 20,
+        maxSlide: 0,
+        touchStartX: 0,
+        touchEndX: 0,
+        
+        init() {
+            this.updateSlidesPerView();
+            window.addEventListener('resize', () => this.updateSlidesPerView());
+            this.initSwipe();
+        },
+        
+        initSwipe() {
+            const container = this.$el.querySelector('.product-carousel-container');
+            if (!container) return;
+            
+            container.addEventListener('touchstart', (e) => {
+                this.touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            
+            container.addEventListener('touchend', (e) => {
+                this.touchEndX = e.changedTouches[0].screenX;
+                this.handleSwipe();
+            }, { passive: true });
+        },
+        
+        handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = this.touchStartX - this.touchEndX;
+            
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    this.next();
+                } else {
+                    this.prev();
+                }
+            }
+        },
+        
+        updateSlidesPerView() {
+            const width = window.innerWidth;
+            if (width < 640) {
+                this.slidesPerView = 2;
+                this.slideWidth = 50;
+            } else if (width < 768) {
+                this.slidesPerView = 3;
+                this.slideWidth = 33.333;
+            } else if (width < 1024) {
+                this.slidesPerView = 4;
+                this.slideWidth = 25;
+            } else {
+                this.slidesPerView = 5;
+                this.slideWidth = 20;
+            }
+            this.maxSlide = Math.max(0, Math.ceil(this.totalSlides / this.slidesPerView) - 1);
+            if (this.currentSlide > this.maxSlide) {
+                this.currentSlide = this.maxSlide;
+            }
+        },
+        
+        next() {
+            if (this.currentSlide < this.maxSlide) {
+                this.currentSlide++;
+            }
+        },
+        
+        prev() {
+            if (this.currentSlide > 0) {
+                this.currentSlide--;
+            }
+        },
+        
+        goTo(index) {
+            if (index >= 0 && index <= this.maxSlide) {
+                this.currentSlide = index;
+            }
+        }
+    }
+}
+
+// Recently Viewed Carousel Component - Manual Navigation with Swipe
+function recentlyViewedCarousel() {
+    return {
+        products: [],
+        currentSlide: 0,
+        slidesPerView: 5,
+        slideWidth: 20,
+        maxSlide: 0,
+        loading: true,
+        touchStartX: 0,
+        touchEndX: 0,
+        
+        async loadProducts() {
+            const viewedIds = JSON.parse(localStorage.getItem('recentlyViewed') || '[]');
+            
+            if (viewedIds.length === 0) {
+                this.loading = false;
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/recently-viewed/?ids=${viewedIds.join(',')}`);
+                const data = await response.json();
+                this.products = data.products || [];
+                this.updateSlidesPerView();
+                this.loading = false;
+                this.initSwipe();
+            } catch (error) {
+                console.error('Error fetching recently viewed products:', error);
+                this.loading = false;
+            }
+        },
+        
+        initSwipe() {
+            const container = this.$el.querySelector('.product-carousel-container');
+            if (!container) return;
+            
+            container.addEventListener('touchstart', (e) => {
+                this.touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            
+            container.addEventListener('touchend', (e) => {
+                this.touchEndX = e.changedTouches[0].screenX;
+                this.handleSwipe();
+            }, { passive: true });
+        },
+        
+        handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = this.touchStartX - this.touchEndX;
+            
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    this.next();
+                } else {
+                    this.prev();
+                }
+            }
+        },
+        
+        updateSlidesPerView() {
+            const width = window.innerWidth;
+            if (width < 640) {
+                this.slidesPerView = 2;
+                this.slideWidth = 50;
+            } else if (width < 768) {
+                this.slidesPerView = 3;
+                this.slideWidth = 33.333;
+            } else if (width < 1024) {
+                this.slidesPerView = 4;
+                this.slideWidth = 25;
+            } else {
+                this.slidesPerView = 5;
+                this.slideWidth = 20;
+            }
+            this.maxSlide = Math.max(0, Math.ceil(this.products.length / this.slidesPerView) - 1);
+            if (this.currentSlide > this.maxSlide) {
+                this.currentSlide = this.maxSlide;
+            }
+            
+            window.addEventListener('resize', () => {
+                this.updateSlidesPerView();
+            });
+        },
+        
+        next() {
+            if (this.currentSlide < this.maxSlide) {
+                this.currentSlide++;
+            }
+        },
+        
+        prev() {
+            if (this.currentSlide > 0) {
+                this.currentSlide--;
+            }
+        },
+        
+        goTo(index) {
+            if (index >= 0 && index <= this.maxSlide) {
+                this.currentSlide = index;
+            }
+        }
+    }
+}
+
+// Recently Viewed Grid Component - Simple grid layout
+function recentlyViewedGrid() {
+    return {
+        products: [],
+        loading: true,
+        
+        async loadProducts() {
+            const viewedIds = JSON.parse(localStorage.getItem('recentlyViewed') || '[]');
+            
+            if (viewedIds.length === 0) {
+                this.loading = false;
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/recently-viewed/?ids=${viewedIds.join(',')}`);
+                const data = await response.json();
+                this.products = data.products || [];
+                this.loading = false;
+            } catch (error) {
+                console.error('Error fetching recently viewed products:', error);
+                this.loading = false;
+            }
+        }
+    }
+}
+
+// All Products Loader with Infinite Scroll
+function allProductsLoader() {
+    return {
+        products: [],
+        page: 0,
+        perPage: 12,
+        loading: false,
+        hasMore: true,
+        totalProducts: {{ all_products_count }},
+        
+        init() {
+            this.loadMore();
+        },
+        
+        async loadMore() {
+            if (this.loading || !this.hasMore) return;
+            this.loading = true;
+            this.page++;
+            
+            try {
+                const response = await fetch(`/api/load-more/?page=${this.page}&per_page=${this.perPage}&section=all`);
+                const data = await response.json();
+                
+                if (data.products && data.products.length > 0) {
+                    this.products = [...this.products, ...data.products];
+                    this.totalProducts = data.total_products;
+                    
+                    const grid = document.getElementById('all-products-grid');
+                    data.products.forEach(product => {
+                        const card = this.createProductCard(product);
+                        grid.insertAdjacentHTML('beforeend', card);
+                    });
+                    
+                    this.hasMore = data.has_next;
+                } else {
+                    this.hasMore = false;
+                }
+            } catch (error) {
+                console.error('Error loading products:', error);
+            }
+            
+            this.loading = false;
+        },
+        
+        createProductCard(product) {
+            // Compact card without add to cart (like Jumia homepage)
+            const saleTag = product.is_on_sale ? 
+                `<span class="absolute top-1 left-1 bg-orange-500 text-white text-[8px] sm:text-[9px] font-bold px-1 py-0.5 rounded">-${product.discount_percentage}%</span>` : '';
+            
+            const trendingTag = product.is_trending ? 
+                `<span class="absolute top-1 ${product.is_on_sale ? 'top-6' : 'top-1'} left-1 bg-brand-amber text-white text-[8px] sm:text-[9px] font-bold px-1 py-0.5 rounded">HOT</span>` : '';
+            
+            const stockOverlay = !product.is_in_stock ? 
+                `<div class="absolute inset-0 bg-black/40 flex items-center justify-center"><span class="bg-gray-800 text-white text-[9px] font-bold px-2 py-1 rounded">Sold Out</span></div>` : '';
+            
+            const priceHtml = product.is_on_sale ? 
+                `<span class="text-sm font-bold text-gray-900">GH₵${product.price}</span>
+                 <span class="text-[9px] sm:text-[10px] text-gray-400 line-through">GH₵${product.compare_at_price}</span>` :
+                `<span class="text-sm font-bold text-gray-900">GH₵${product.price}</span>`;
+            
+            const ratingHtml = product.rating > 0 ? `
+                <div class="flex items-center gap-0.5 mt-1">
+                    <svg class="w-2.5 h-2.5 text-orange-400 fill-current" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                    </svg>
+                    <span class="text-[9px] text-gray-500">${product.rating} (${product.reviews_count})</span>
+                </div>
+            ` : '';
+            
+            return `
+                <div class="group bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden border border-gray-100 hover:border-brand-amber/30">
+                    <a href="${product.url}" class="block">
+                        <div class="aspect-square bg-gray-50 relative overflow-hidden">
+                            <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
+                            <div class="absolute top-1 left-1 flex flex-col gap-0.5">${saleTag}${trendingTag}</div>
+                            ${stockOverlay}
+                        </div>
+                        <div class="p-2">
+                            <h3 class="text-gray-800 group-hover:text-brand-amber transition text-[11px] sm:text-xs font-medium line-clamp-2 leading-tight min-h-[28px] sm:min-h-[32px]">${product.name}</h3>
+                            <div class="mt-1 flex items-baseline gap-1 flex-wrap">${priceHtml}</div>
+                            ${ratingHtml}
+                        </div>
+                    </a>
+                </div>
+            `;
+        }
+    }
+}
+
+// Countdown Timer for Flash Sales
+function countdown(endDate) {
+    return {
+        days: '00',
+        hours: '00',
+        minutes: '00',
+        seconds: '00',
+        init() {
+            this.updateCountdown();
+            setInterval(() => this.updateCountdown(), 1000);
+        },
+        updateCountdown() {
+            const end = new Date(endDate).getTime();
+            const now = new Date().getTime();
+            const distance = end - now;
+            
+            if (distance < 0) {
+                this.days = '00';
+                this.hours = '00';
+                this.minutes = '00';
+                this.seconds = '00';
+                return;
+            }
+            
+            this.days = String(Math.floor(distance / (1000 * 60 * 60 * 24))).padStart(2, '0');
+            this.hours = String(Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+            this.minutes = String(Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+            this.seconds = String(Math.floor((distance % (1000 * 60)) / 1000)).padStart(2, '0');
+        }
+    }
+}
+</script>
+{% endblock %}

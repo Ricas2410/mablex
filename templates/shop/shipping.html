@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Shipping Policy - Mablex Store{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-12 py-12">
+    <!-- Breadcrumb -->
+    <nav class="text-sm mb-6">
+        <ol class="flex items-center space-x-2">
+            <li><a href="{% url 'shop:home' %}" class="text-gray-500 hover:text-brand-dark">Home</a></li>
+            <li class="text-gray-400">/</li>
+            <li class="text-brand-dark font-medium">Shipping Policy</li>
+        </ol>
+    </nav>
+
+    <div class="bg-white rounded-2xl shadow-sm p-8 md:p-12">
+        <h1 class="text-3xl font-bold text-brand-dark mb-8">Shipping Policy</h1>
+
+        <div class="prose prose-lg max-w-none">
+            {{ site_settings.shipping_policy|safe }}
+        </div>
+
+        <div class="prose prose-lg max-w-none" style="display: none;">
+            <h2 class="text-xl font-semibold text-brand-dark mt-8 mb-4">Delivery Areas</h2>
+            <p class="text-gray-600 mb-4">
+                We currently deliver to all regions in Ghana. Delivery times may vary based on your location.
+            </p>
+
+            <div class="bg-brand-gray rounded-xl p-6 my-6">
+                <h3 class="font-semibold text-brand-dark mb-4">Delivery Timeframes</h3>
+                <ul class="space-y-3">
+                    <li class="flex justify-between items-center border-b border-gray-200 pb-3">
+                        <span class="text-gray-700">Greater Accra Region</span>
+                        <span class="font-medium text-brand-dark">1-2 Business Days</span>
+                    </li>
+                    <li class="flex justify-between items-center border-b border-gray-200 pb-3">
+                        <span class="text-gray-700">Ashanti Region</span>
+                        <span class="font-medium text-brand-dark">2-3 Business Days</span>
+                    </li>
+                    <li class="flex justify-between items-center border-b border-gray-200 pb-3">
+                        <span class="text-gray-700">Other Regions</span>
+                        <span class="font-medium text-brand-dark">3-5 Business Days</span>
+                    </li>
+                    <li class="flex justify-between items-center">
+                        <span class="text-gray-700">Remote Areas</span>
+                        <span class="font-medium text-brand-dark">5-7 Business Days</span>
+                    </li>
+                </ul>
+            </div>
+
+            <h2 class="text-xl font-semibold text-brand-dark mt-8 mb-4">Shipping Rates</h2>
+            <div class="bg-green-50 border border-green-200 rounded-xl p-6 mb-6">
+                <div class="flex items-center gap-3">
+                    <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    <div>
+                        <p class="font-semibold text-green-800">Free Delivery on Orders Over GH₵100</p>
+                        <p class="text-sm text-green-600">Applicable to all regions in Ghana</p>
+                    </div>
+                </div>
+            </div>
+
+            <table class="w-full border-collapse border border-gray-200 rounded-lg overflow-hidden">
+                <thead class="bg-brand-gray">
+                    <tr>
+                        <th class="text-left px-4 py-3 font-semibold text-gray-700">Order Value</th>
+                        <th class="text-left px-4 py-3 font-semibold text-gray-700">Shipping Fee</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="border-t border-gray-200">
+                        <td class="px-4 py-3 text-gray-600">Under GH₵50</td>
+                        <td class="px-4 py-3 text-gray-900 font-medium">GH₵15</td>
+                    </tr>
+                    <tr class="border-t border-gray-200">
+                        <td class="px-4 py-3 text-gray-600">GH₵50 - GH₵99</td>
+                        <td class="px-4 py-3 text-gray-900 font-medium">GH₵10</td>
+                    </tr>
+                    <tr class="border-t border-gray-200">
+                        <td class="px-4 py-3 text-gray-600">GH₵100 and above</td>
+                        <td class="px-4 py-3 text-green-600 font-medium">FREE</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2 class="text-xl font-semibold text-brand-dark mt-8 mb-4">Order Tracking</h2>
+            <p class="text-gray-600 mb-4">
+                Once your order is shipped, you will receive an SMS and email with tracking information. You can also track your order using your order number on our <a href="{% url 'orders:tracking' %}" class="text-brand-amber hover:underline">Order Tracking</a> page.
+            </p>
+
+            <h2 class="text-xl font-semibold text-brand-dark mt-8 mb-4">Important Notes</h2>
+            <ul class="list-disc list-inside text-gray-600 space-y-2">
+                <li>Delivery times are estimates and may vary due to unforeseen circumstances</li>
+                <li>Orders placed after 4:00 PM will be processed the next business day</li>
+                <li>Weekend and holiday orders will be processed on the next business day</li>
+                <li>Please ensure your delivery address and phone number are correct</li>
+                <li>Someone must be available to receive the package at the delivery address</li>
+            </ul>
+
+            <h2 class="text-xl font-semibold text-brand-dark mt-8 mb-4">Contact Us</h2>
+            <p class="text-gray-600">
+                If you have any questions about shipping, please <a href="{% url 'shop:contact' %}" class="text-brand-amber hover:underline">contact us</a> or call our customer service line.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

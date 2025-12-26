@@ -1,0 +1,112 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}{% if brand %}Edit{% else %}Add{% endif %} Brand - Admin Dashboard{% endblock %}
+
+{% block page_title %}{% if brand %}Edit Brand{% else %}Add New Brand{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <form method="POST" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+            <div class="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+                <p class="font-medium mb-2">Please correct the following errors:</p>
+                <ul class="list-disc list-inside">
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                        <li>{{ field.label }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Name -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Brand Name *</label>
+                <input type="text" name="name" value="{{ brand.name|default:'' }}" required
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none"
+                       placeholder="e.g., Nike, Chanel">
+            </div>
+
+            <!-- Slug -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Slug</label>
+                <input type="text" name="slug" value="{{ brand.slug|default:'' }}"
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none"
+                       placeholder="auto-generated-from-name">
+                <p class="text-xs text-gray-500 mt-1">Leave empty to auto-generate from name</p>
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <textarea name="description" rows="3"
+                          class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none"
+                          placeholder="Brief description of the brand">{{ brand.description|default:'' }}</textarea>
+            </div>
+
+            <!-- Logo -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Brand Logo</label>
+                {% if brand.logo %}
+                <div class="mb-2">
+                    <img src="{{ brand.logo.url }}" alt="{{ brand.name }}" class="h-16 object-contain rounded border p-2">
+                </div>
+                {% endif %}
+                <input type="file" name="logo" accept="image/*"
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                <p class="text-xs text-gray-500 mt-1">Recommended: 200x200px, PNG or SVG</p>
+            </div>
+
+            <!-- Categories -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Associated Categories</label>
+                <p class="text-xs text-gray-500 mb-3">Select which category types this brand belongs to. This helps filter brands when adding products.</p>
+                <div class="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-3 bg-gray-50 rounded-lg border">
+                    {% for category in categories %}
+                    <label class="flex items-center cursor-pointer p-2 hover:bg-white rounded transition">
+                        <input type="checkbox" name="categories" value="{{ category.id }}"
+                               {% if brand and category in brand.categories.all %}checked{% endif %}
+                               class="w-4 h-4 text-brand-amber focus:ring-brand-amber border-gray-300 rounded">
+                        <span class="ml-2 text-sm text-gray-700">{{ category.name }}</span>
+                    </label>
+                    {% empty %}
+                    <p class="col-span-2 text-sm text-gray-500 text-center py-2">No categories available</p>
+                    {% endfor %}
+                </div>
+                <p class="text-xs text-gray-400 mt-2">Leave all unchecked to make this brand available for all categories</p>
+            </div>
+
+            <!-- Website -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Website URL</label>
+                <input type="url" name="website" value="{{ brand.website|default:'' }}"
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none"
+                       placeholder="https://www.brand.com">
+            </div>
+
+            <!-- Active Status -->
+            <div>
+                <label class="flex items-center cursor-pointer">
+                    <input type="checkbox" name="is_active" {% if brand.is_active or not brand %}checked{% endif %}
+                           class="w-4 h-4 text-brand-amber focus:ring-brand-amber border-gray-300 rounded">
+                    <span class="ml-2 text-sm text-gray-700">Active (visible on store)</span>
+                </label>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-4 pt-4 border-t border-gray-200">
+                <button type="submit" class="bg-brand-amber text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition">
+                    {% if brand %}Update Brand{% else %}Create Brand{% endif %}
+                </button>
+                <a href="{% url 'dashboard:brand_list' %}" class="border border-gray-300 text-gray-700 px-6 py-2 rounded-lg font-medium hover:bg-gray-50 transition">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

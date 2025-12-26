@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sales & Promotions - Mablex Store{% endblock %}
+
+{% block content %}
+<!-- Hero Banner - Admin configurable or default -->
+{% if promotions_hero_banner %}
+<section class="relative -mt-4 overflow-hidden">
+    <img src="{{ promotions_hero_banner.image.url }}" alt="Promotions" class="w-full h-48 md:h-64 object-cover">
+    <div class="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent flex items-center">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
+            <h1 class="text-2xl md:text-4xl font-bold mb-2">{{ promotions_hero_banner.title|default:"Sales & Promotions" }}</h1>
+            <p class="text-white/90 max-w-xl">{{ promotions_hero_banner.subtitle|default:"Discover amazing deals and exclusive offers!" }}</p>
+        </div>
+    </div>
+</section>
+{% else %}
+<section class="bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500 py-8 md:py-12 -mt-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white">
+        <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full mb-4">
+            <svg class="w-5 h-5 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/>
+            </svg>
+            <span class="font-semibold">HOT DEALS</span>
+        </div>
+        <h1 class="text-2xl md:text-4xl font-bold mb-3">Sales & Promotions</h1>
+        <p class="text-base md:text-lg text-white/90 max-w-2xl mx-auto">
+            Discover amazing deals, flash sales, and exclusive offers. Limited time only!
+        </p>
+    </div>
+</section>
+{% endif %}
+
+<!-- Flash Sales Section -->
+{% if flash_sales %}
+<section class="py-12 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between mb-8">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-red-500 rounded-xl flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">Flash Sales</h2>
+                    <p class="text-gray-500">Limited time offers - hurry!</p>
+                </div>
+            </div>
+            <a href="{% url 'shop:flash_sale' %}" class="text-red-600 font-semibold hover:text-red-700 flex items-center gap-1">
+                View All
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for promo in flash_sales %}
+            <a href="{% url 'shop:promotion_detail' promo.slug %}" 
+               class="group relative overflow-hidden rounded-2xl shadow-lg hover:shadow-xl transition"
+               style="background: linear-gradient(135deg, {{ promo.background_color }} 0%, #1a1a1a 100%);">
+                {% if promo.banner_image %}
+                <img src="{{ promo.banner_image.url }}" alt="{{ promo.name }}" class="w-full h-48 object-cover opacity-60 group-hover:opacity-80 transition">
+                {% else %}
+                <div class="w-full h-48 flex items-center justify-center">
+                    <svg class="w-16 h-16 text-white/30" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/>
+                    </svg>
+                </div>
+                {% endif %}
+                <div class="absolute inset-0 p-6 flex flex-col justify-end" style="color: {{ promo.text_color }}">
+                    <span class="inline-block bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-semibold mb-2 w-fit">
+                        Up to {{ promo.discount_percentage }}% OFF
+                    </span>
+                    <h3 class="text-xl font-bold mb-1">{{ promo.name }}</h3>
+                    {% if promo.show_countdown %}
+                    <div class="flex items-center gap-2 text-sm opacity-80">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Ends {{ promo.end_date|date:"M d, Y" }}
+                    </div>
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Friday/Weekend Deals Section -->
+{% if friday_deals or weekend_sales %}
+<section class="py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3 mb-8">
+            <div class="w-12 h-12 bg-purple-500 rounded-xl flex items-center justify-center">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-gray-900">Friday & Weekend Deals</h2>
+                <p class="text-gray-500">Special offers every weekend</p>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% for promo in friday_deals %}
+            <a href="{% url 'shop:promotion_detail' promo.slug %}" 
+               class="group relative overflow-hidden rounded-2xl shadow-lg hover:shadow-xl transition bg-gradient-to-br from-purple-600 to-indigo-700 p-6 text-white">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+                <span class="inline-block bg-white/20 px-3 py-1 rounded-full text-sm font-semibold mb-3">
+                    FRIDAY SPECIAL
+                </span>
+                <h3 class="text-2xl font-bold mb-2">{{ promo.name }}</h3>
+                <p class="text-white/80 mb-4">{{ promo.description|truncatewords:20 }}</p>
+                <div class="flex items-center gap-4">
+                    <span class="text-3xl font-bold">{{ promo.discount_percentage }}% OFF</span>
+                    <span class="bg-white text-purple-600 px-4 py-2 rounded-lg font-semibold group-hover:bg-yellow-400 transition">
+                        Shop Now
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+            
+            {% for promo in weekend_sales %}
+            <a href="{% url 'shop:promotion_detail' promo.slug %}" 
+               class="group relative overflow-hidden rounded-2xl shadow-lg hover:shadow-xl transition bg-gradient-to-br from-teal-500 to-emerald-600 p-6 text-white">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+                <span class="inline-block bg-white/20 px-3 py-1 rounded-full text-sm font-semibold mb-3">
+                    WEEKEND SALE
+                </span>
+                <h3 class="text-2xl font-bold mb-2">{{ promo.name }}</h3>
+                <p class="text-white/80 mb-4">{{ promo.description|truncatewords:20 }}</p>
+                <div class="flex items-center gap-4">
+                    <span class="text-3xl font-bold">{{ promo.discount_percentage }}% OFF</span>
+                    <span class="bg-white text-teal-600 px-4 py-2 rounded-lg font-semibold group-hover:bg-yellow-400 transition">
+                        Shop Now
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Clearance & Seasonal Section -->
+{% if clearance or seasonal %}
+<section class="py-12 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3 mb-8">
+            <div class="w-12 h-12 bg-amber-500 rounded-xl flex items-center justify-center">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-gray-900">Special Sales & Clearance</h2>
+                <p class="text-gray-500">Seasonal offers and clearance deals</p>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for promo in clearance %}
+            <a href="{% url 'shop:promotion_detail' promo.slug %}" 
+               class="group bg-white rounded-xl shadow-md hover:shadow-lg transition overflow-hidden">
+                {% if promo.banner_image %}
+                <img src="{{ promo.banner_image.url }}" alt="{{ promo.name }}" class="w-full h-40 object-cover">
+                {% else %}
+                <div class="w-full h-40 bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
+                    <span class="text-white text-4xl font-bold">{{ promo.discount_percentage }}%</span>
+                </div>
+                {% endif %}
+                <div class="p-4">
+                    <span class="text-xs font-bold text-amber-600 uppercase">Clearance</span>
+                    <h3 class="font-bold text-gray-900 mt-1">{{ promo.name }}</h3>
+                    <p class="text-sm text-gray-500 mt-1">Up to {{ promo.discount_percentage }}% off</p>
+                </div>
+            </a>
+            {% endfor %}
+            
+            {% for promo in seasonal %}
+            <a href="{% url 'shop:promotion_detail' promo.slug %}" 
+               class="group bg-white rounded-xl shadow-md hover:shadow-lg transition overflow-hidden">
+                {% if promo.banner_image %}
+                <img src="{{ promo.banner_image.url }}" alt="{{ promo.name }}" class="w-full h-40 object-cover">
+                {% else %}
+                <div class="w-full h-40 bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center">
+                    <span class="text-white text-4xl font-bold">{{ promo.discount_percentage }}%</span>
+                </div>
+                {% endif %}
+                <div class="p-4">
+                    <span class="text-xs font-bold text-rose-600 uppercase">{{ promo.get_promotion_type_display }}</span>
+                    <h3 class="font-bold text-gray-900 mt-1">{{ promo.name }}</h3>
+                    <p class="text-sm text-gray-500 mt-1">Up to {{ promo.discount_percentage }}% off</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- No Promotions Message -->
+{% if not active_promotions %}
+<section class="py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-900 mb-3">No Active Promotions</h2>
+        <p class="text-gray-500 mb-6 max-w-md mx-auto">
+            Check back soon! We regularly run flash sales and special promotions.
+        </p>
+        <a href="{% url 'shop:deals' %}" class="inline-flex items-center gap-2 bg-brand-amber text-white px-6 py-3 rounded-xl font-semibold hover:bg-amber-600 transition">
+            Browse All Deals
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+            </svg>
+        </a>
+    </div>
+</section>
+{% endif %}
+
+<!-- Subscribe for Deals -->
+<section class="py-12 bg-brand-dark">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-gradient-to-r from-brand-amber to-orange-500 rounded-2xl p-8 md:p-12 text-center text-white">
+            <h2 class="text-2xl md:text-3xl font-bold mb-3">Never Miss a Deal!</h2>
+            <p class="text-white/90 mb-6 max-w-xl mx-auto">
+                Subscribe to get exclusive early access to flash sales, special discounts, and more.
+            </p>
+            <form action="{% url 'shop:newsletter_subscribe' %}" method="POST" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+                {% csrf_token %}
+                <input type="email" name="email" placeholder="Enter your email" required
+                       class="flex-1 px-4 py-3 rounded-lg text-gray-900 focus:ring-2 focus:ring-white focus:outline-none">
+                <button type="submit" class="bg-brand-dark text-white px-6 py-3 rounded-lg font-semibold hover:bg-black transition">
+                    Subscribe
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

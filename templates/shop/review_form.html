@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Write a Review - {{ product.name }} - Mablex Store{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-12 py-8">
+    <nav class="text-sm mb-6">
+        <ol class="flex items-center space-x-2">
+            <li><a href="{% url 'shop:home' %}" class="text-gray-500 hover:text-brand-dark">Home</a></li>
+            <li class="text-gray-400">/</li>
+            <li><a href="{{ product.get_absolute_url }}" class="text-gray-500 hover:text-brand-dark">{{ product.name|truncatewords:5 }}</a></li>
+            <li class="text-gray-400">/</li>
+            <li class="text-brand-dark font-medium">Write Review</li>
+        </ol>
+    </nav>
+
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex gap-4 mb-6 pb-6 border-b border-gray-100">
+            <div class="w-20 h-20 bg-brand-gray rounded-lg overflow-hidden flex-shrink-0">
+                {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+                {% endif %}
+            </div>
+            <div>
+                <h1 class="text-xl font-bold text-brand-dark">Write a Review</h1>
+                <p class="text-gray-600">{{ product.name }}</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{% url 'shop:product_detail' slug=product.slug %}">
+            {% csrf_token %}
+            
+            <div class="space-y-6">
+                <!-- Rating -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Your Rating *</label>
+                    <div class="flex gap-2" x-data="{ rating: 0, hover: 0 }">
+                        {% for i in "12345" %}
+                        <button type="button" 
+                                @click="rating = {{ forloop.counter }}"
+                                @mouseenter="hover = {{ forloop.counter }}"
+                                @mouseleave="hover = 0"
+                                class="text-3xl transition"
+                                :class="(hover >= {{ forloop.counter }} || rating >= {{ forloop.counter }}) ? 'text-brand-amber' : 'text-gray-300'">
+                            ★
+                        </button>
+                        {% endfor %}
+                        <input type="hidden" name="rating" x-model="rating" required>
+                    </div>
+                </div>
+
+                <!-- Title -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Review Title</label>
+                    <input type="text" name="title" placeholder="Summarize your review"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+
+                <!-- Comment -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Your Review *</label>
+                    <textarea name="comment" rows="5" required placeholder="What did you like or dislike about this product?"
+                              class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-amber focus:outline-none"></textarea>
+                </div>
+            </div>
+
+            <div class="flex gap-4 mt-6">
+                <button type="submit" name="submit_review" class="bg-brand-amber text-white px-8 py-3 rounded-lg font-semibold hover:bg-amber-600 transition">
+                    Submit Review
+                </button>
+                <a href="{{ product.get_absolute_url }}" class="border border-gray-300 text-gray-700 px-8 py-3 rounded-lg font-medium hover:bg-gray-50 transition">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

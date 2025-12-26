@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}Terms & Conditions - Mablex Store{% endblock %}
+{% block meta_description %}Read Mablex Store's terms and conditions. Learn about our policies on orders, payments,
+shipping, returns, and user conduct.{% endblock %}
+{% block meta_keywords %}terms and conditions, mablex store terms, shopping terms, user agreement, ghana ecommerce{% endblock %}
+
+{% block content %}
+<div class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-12 py-12">
+        <!-- Breadcrumb -->
+        <nav class="text-sm mb-6">
+            <ol class="flex items-center space-x-2">
+                <li><a href="{% url 'shop:home' %}" class="text-gray-500 hover:text-brand-dark">Home</a></li>
+                <li class="text-gray-400">/</li>
+                <li class="text-brand-dark font-medium">Terms & Conditions</li>
+            </ol>
+        </nav>
+
+        <div class="bg-white rounded-2xl shadow-sm p-8 md:p-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-brand-dark mb-4">Terms & Conditions</h1>
+            <p class="text-gray-500 mb-8"><strong>Last updated:</strong> {% now "F j, Y" %}</p>
+
+            <div class="prose prose-lg max-w-none">
+                {{ site_settings.terms_conditions|safe }}
+            </div>
+
+            <div class="prose prose-lg max-w-none" style="display: none;">
+                <div class="bg-brand-amber/10 border border-brand-amber/30 rounded-xl p-6 mb-8">
+                    <p class="text-gray-700 m-0">By using Mablex Store, you agree to these terms. Please read them
+                        carefully before making a purchase.</p>
+                </div>
+
+                <h2 class="text-xl font-bold text-brand-dark mt-8 mb-4">1. Acceptance of Terms</h2>
+                <p class="text-gray-600">Welcome to Mablex Store ("we," "our," or "us"). By accessing or using our
+                    website at mablex.store (the "Site"), you agree to be bound by these Terms and Conditions. If you do
+                    not agree to these terms, please do not use our services.</p>
+                <p class="text-gray-600">We reserve the right to update these terms at any time. Changes will be
+                    effective immediately upon posting. Your continued use of the Site constitutes acceptance of the
+                    revised terms.</p>
+
+                <h2 class="text-xl font-bold text-brand-dark mt-8 mb-4">2. Eligibility</h2>
+                <p class="text-gray-600">You must be at least 18 years old to make purchases on our Site. By using our
+                    services, you represent and warrant that you have the legal capacity to enter into binding
+                    contracts.</p>
+
+                <h2 class="text-xl font-bold text-brand-dark mt-8 mb-4">3. Account Registration</h2>
+                <p class="text-gray-600">To access certain features, you may need to create an account. You are
+                    responsible for:</p>
+                <ul class="text-gray-600 list-disc list-inside space-y-2">
+                    <li>Providing accurate and complete registration information</li>
+                    <li>Maintaining the confidentiality of your account credentials</li>
+                    <li>All activities that occur under your account</li>
+                    <li>Notifying us immediately of any unauthorized use</li>
+                </ul>
+
+                <h2 class="text-xl font-bold text-brand-dark mt-8 mb-4">4. Products and Pricing</h2>
+                <p class="text-gray-600">All products are subject to availability. We strive to display accurate product
+                    information, including descriptions, images, and pricing. However:</p>
+                <ul class="text-gray-600 list-disc list-inside space-y-2">
+                    <li>Prices are displayed in Ghanaian Cedis (GH₵) and may change without notice</li>
+                    <li>Product images are for illustration purposes and may differ from actual products</li>
+                    <li>We reserve the right to limit order quantities</li>
+                    <li>We may discontinue any product at any time</li>
+                </ul>
+
+                <h2 class="text-xl font-bold text-brand-dark mt-8 mb-4">5. Orders and Payment</h2>
+                <p class="text-gray-600">When you place an order:</p>
+                <ul class="text-gray-600 list-disc list-inside space-y-2">
+                    <li>You offer to purchase products at the prices displayed</li>
+                    <li>We may accept or decline your order at our discretion</li>
+                    <li>Payment must be completed before order processing</li>
+                    <li>We accept payments via Paystack (cards and Mobile Money)</li>
+                </ul>
+                <p class="text-gray-600 mt-4">All payments are processed securely through Paystack. We do not store your
+                    payment card details.</p>
+
+                <h2 class="text-xl font-bold text-brand-dark mt-8 mb-4">6. Shipping and Delivery</h2>
+                <p class="text-gray-600">We deliver to all regions in Ghana. Delivery timeframes are estimates and may
+                    vary. Please refer to our <a href="{% url 'shop:shipping' %}"
+                        class="text-brand-amber hover:underline">Shipping Policy</a> for detailed information.</p>
+
+                <h2 class="text-xl font-bold text-brand-dark mt-8 mb-4">7. Returns and Refunds</h2>
+                <p class="text-gray-600">We offer a 7-day return policy on eligible items. Please refer to our <a
+                        href="{% url 'shop:returns' %}" class="text-brand-amber hover:underline">Returns & Refunds
+                        Policy</a> for conditions and procedures.</p>
+
+                <h2 class="text-xl font-bold text-brand-dark mt-8 mb-4">8. Intellectual Property</h2>
+                <p class="text-gray-600">All content on this Site, including text, graphics, logos, images, and
+                    software, is the property of Mablex Store and is protected by intellectual property laws. You may
+                    not reproduce, distribute, or create derivative works without our written permission.</p>
+
+                <h2 class="text-xl font-bold text-brand-dark mt-8 mb-4">9. Prohibited Conduct</h2>
+                <p class="text-gray-600">You agree not to:</p>
+                <ul class="text-gray-600 list-disc list-inside space-y-2">
+                    <li>Use the Site for any unlawful purpose</li>
+                    <li>Attempt to gain unauthorized access to our systems</li>
+                    <li>Interfere with the proper functioning of the Site</li>
+                    <li>Submit false or misleading information</li>
+                    <li>Engage in fraudulent activities</li>
+                </ul>
+
+                <h2 class="text-xl font-bold text-brand-dark mt-8 mb-4">10. Limitation of Liability</h2>
+                <p class="text-gray-600">To the maximum extent permitted by law, Mablex Store shall not be liable for
+                    any indirect, incidental, special, or consequential damages arising from your use of our services.
+                </p>
+
+                <h2 class="text-xl font-bold text-brand-dark mt-8 mb-4">11. Governing Law</h2>
+                <p class="text-gray-600">These Terms are governed by the laws of the Republic of Ghana. Any disputes
+                    shall be resolved in the courts of Ghana.</p>
+
+                <h2 class="text-xl font-bold text-brand-dark mt-8 mb-4">12. Contact Information</h2>
+                <div class="bg-gray-50 rounded-xl p-6 mt-4">
+                    <p class="text-gray-600 mb-2">For questions about these Terms & Conditions:</p>
+                    <ul class="text-gray-600 space-y-1">
+                        <li><strong>Email:</strong> {{ site_settings.contact_email|default:'info@mablex.store' }}</li>
+                        <li><strong>Phone:</strong> {{ site_settings.contact_phone|default:'+233 XX XXX XXXX' }}</li>
+                        <li><strong>Address:</strong> {{ site_settings.address|default:'Accra, Ghana' }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Links -->
+        <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <a href="{% url 'shop:privacy' %}" class="bg-white rounded-xl p-6 text-center hover:shadow-md transition">
+                <svg class="w-8 h-8 text-brand-amber mx-auto mb-3" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                <h3 class="font-semibold text-gray-900">Privacy Policy</h3>
+            </a>
+            <a href="{% url 'shop:shipping' %}" class="bg-white rounded-xl p-6 text-center hover:shadow-md transition">
+                <svg class="w-8 h-8 text-brand-amber mx-auto mb-3" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <h3 class="font-semibold text-gray-900">Shipping Policy</h3>
+            </a>
+            <a href="{% url 'shop:returns' %}" class="bg-white rounded-xl p-6 text-center hover:shadow-md transition">
+                <svg class="w-8 h-8 text-brand-amber mx-auto mb-3" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <h3 class="font-semibold text-gray-900">Returns Policy</h3>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

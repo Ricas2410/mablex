@@ -1,0 +1,185 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}{% if promotion %}Edit{% else %}Add{% endif %} Promotion{% endblock %}
+{% block page_title %}{% if promotion %}Edit{% else %}Add{% endif %} Promotion{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl">
+    <form method="POST" enctype="multipart/form-data" class="space-y-6">
+        {% csrf_token %}
+        
+        <!-- Basic Info -->
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Basic Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Name *</label>
+                    <input type="text" name="name" required value="{{ promotion.name|default:'' }}"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Type *</label>
+                    <select name="promotion_type" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                        {% for value, label in promotion_types %}
+                        <option value="{{ value }}" {% if promotion.promotion_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                    <textarea name="description" rows="2" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">{{ promotion.description|default:'' }}</textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Discount Percentage *</label>
+                    <input type="number" name="discount_percentage" min="1" max="90" required 
+                           value="{{ promotion.discount_percentage|default:10 }}"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+                    <input type="number" name="priority" min="0" value="{{ promotion.priority|default:0 }}"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    <p class="text-xs text-gray-500 mt-1">Higher priority shows first</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Timing -->
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Timing</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Start Date *</label>
+                    <input type="datetime-local" name="start_date" required 
+                           value="{{ promotion.start_date|date:'Y-m-d\TH:i'|default:'' }}"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">End Date *</label>
+                    <input type="datetime-local" name="end_date" required 
+                           value="{{ promotion.end_date|date:'Y-m-d\TH:i'|default:'' }}"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" name="is_recurring" {% if promotion.is_recurring %}checked{% endif %}
+                               class="rounded border-gray-300 text-brand-amber focus:ring-brand-amber">
+                        <span class="text-sm text-gray-700">Recurring promotion (e.g., every Friday)</span>
+                    </label>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Recurring Days</label>
+                    <input type="text" name="recurring_days" value="{{ promotion.recurring_days|default:'' }}"
+                           placeholder="e.g., 4,5,6 for Fri-Sun (0=Mon, 6=Sun)"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Display Settings -->
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Display Settings</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Banner Image</label>
+                    <input type="file" name="banner_image" accept="image/*"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                    {% if promotion.banner_image %}
+                    <img src="{{ promotion.banner_image.url }}" class="mt-2 h-20 rounded">
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Banner Text</label>
+                    <input type="text" name="banner_text" value="{{ promotion.banner_text|default:'' }}"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Background Color</label>
+                    <input type="color" name="background_color" value="{{ promotion.background_color|default:'#EF4444' }}"
+                           class="w-full h-10 border border-gray-300 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Text Color</label>
+                    <input type="color" name="text_color" value="{{ promotion.text_color|default:'#FFFFFF' }}"
+                           class="w-full h-10 border border-gray-300 rounded-lg">
+                </div>
+                <div>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" name="show_countdown" {% if promotion.show_countdown %}checked{% elif not promotion %}checked{% endif %}
+                               class="rounded border-gray-300 text-brand-amber focus:ring-brand-amber">
+                        <span class="text-sm text-gray-700">Show countdown timer</span>
+                    </label>
+                </div>
+                <div>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" name="show_popup" {% if promotion.show_popup %}checked{% endif %}
+                               class="rounded border-gray-300 text-brand-amber focus:ring-brand-amber">
+                        <span class="text-sm text-gray-700">Show as popup on homepage</span>
+                    </label>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Popup Delay (seconds)</label>
+                    <input type="number" name="popup_delay_seconds" min="0" value="{{ promotion.popup_delay_seconds|default:3 }}"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                </div>
+                <div>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" name="is_active" {% if promotion.is_active %}checked{% elif not promotion %}checked{% endif %}
+                               class="rounded border-gray-300 text-brand-amber focus:ring-brand-amber">
+                        <span class="text-sm text-gray-700">Active</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Products & Categories -->
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Products & Categories</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Categories</label>
+                    <div class="border border-gray-300 rounded-lg p-3 max-h-48 overflow-y-auto space-y-2">
+                        {% for cat in categories %}
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" name="categories" value="{{ cat.id }}"
+                                   {% if promotion and cat in promotion.categories.all %}checked{% endif %}
+                                   class="rounded border-gray-300 text-brand-amber focus:ring-brand-amber">
+                            <span class="text-sm">{{ cat.name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div x-data="{ search: '' }">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Specific Products</label>
+                    <input type="text" x-model="search" placeholder="Search products..."
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-2 text-sm focus:ring-2 focus:ring-brand-amber focus:outline-none">
+                    <div id="products-list" class="border border-gray-300 rounded-lg p-3 max-h-64 overflow-y-auto space-y-2">
+                        {% for product in products %}
+                        <label class="flex items-center gap-2 hover:bg-gray-50 p-1 rounded" 
+                               x-show="!search || '{{ product.name|lower }}'.includes(search.toLowerCase()) || '{{ product.sku|lower }}'.includes(search.toLowerCase())">
+                            <input type="checkbox" name="products" value="{{ product.id }}"
+                                   {% if promotion and product in promotion.products.all %}checked{% endif %}
+                                   class="rounded border-gray-300 text-brand-amber focus:ring-brand-amber">
+                            <span class="text-sm flex-1">{{ product.name|truncatewords:5 }}</span>
+                            <span class="text-xs text-gray-400 font-mono">{{ product.sku }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">{{ products|length }} products available</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Actions -->
+        <div class="flex gap-4">
+            <button type="submit" class="bg-brand-amber text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600 transition">
+                {% if promotion %}Update{% else %}Create{% endif %} Promotion
+            </button>
+            <a href="{% url 'dashboard:promotion_list' %}" class="bg-gray-100 text-gray-700 px-6 py-2 rounded-lg font-medium hover:bg-gray-200 transition">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

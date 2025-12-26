@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Order {{ order.order_number }} - Mablex Store{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-8">
+    <div class="flex items-center gap-4 mb-8">
+        <a href="{% url 'accounts:order_list' %}" class="text-gray-500 hover:text-brand-dark">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+        </a>
+        <h1 class="text-2xl md:text-3xl font-bold text-brand-dark">Order {{ order.order_number }}</h1>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Order Details -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Status -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold text-gray-900">Order Status</h2>
+                    <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full
+                        {% if order.status == 'delivered' %}bg-green-100 text-green-800
+                        {% elif order.status == 'shipped' %}bg-blue-100 text-blue-800
+                        {% elif order.status == 'processing' %}bg-purple-100 text-purple-800
+                        {% elif order.status == 'cancelled' %}bg-red-100 text-red-800
+                        {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+                <p class="text-gray-600 text-sm">Placed on {{ order.created_at|date:"F d, Y" }} at {{ order.created_at|time:"H:i" }}</p>
+                <a href="{% url 'orders:tracking_detail' order_number=order.order_number %}" 
+                   class="inline-flex items-center gap-2 mt-4 text-brand-amber hover:underline text-sm font-medium">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                    Track Order
+                </a>
+            </div>
+
+            <!-- Items -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-100">
+                    <h2 class="text-lg font-semibold text-gray-900">Order Items</h2>
+                </div>
+                <div class="divide-y divide-gray-100">
+                    {% for item in order.items.all %}
+                    <div class="px-6 py-4 flex gap-4">
+                        <div class="w-20 h-20 bg-brand-gray rounded-lg overflow-hidden flex-shrink-0">
+                            {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}" class="w-full h-full object-cover">
+                            {% endif %}
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium text-gray-900">{{ item.product_name }}</p>
+                            {% if item.variation_info %}
+                            <p class="text-sm text-gray-500">{{ item.variation_info }}</p>
+                            {% endif %}
+                            <p class="text-sm text-gray-500">SKU: {{ item.product_sku }}</p>
+                            <p class="text-sm text-gray-500">Qty: {{ item.quantity }} × GH&#8373;{{ item.unit_price }}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold text-gray-900">GH&#8373;{{ item.total_price }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Sidebar -->
+        <div class="lg:col-span-1 space-y-6">
+            <!-- Order Summary -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Order Summary</h2>
+                <div class="space-y-3">
+                    <div class="flex justify-between text-gray-600">
+                        <span>Subtotal</span>
+                        <span>GH&#8373;{{ order.subtotal }}</span>
+                    </div>
+                    {% if order.discount %}
+                    <div class="flex justify-between text-green-600">
+                        <span>Discount</span>
+                        <span>-GH&#8373;{{ order.discount }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="flex justify-between text-gray-600">
+                        <span>Shipping</span>
+                        <span>GH&#8373;{{ order.shipping_cost }}</span>
+                    </div>
+                    <div class="flex justify-between text-lg font-bold text-gray-900 pt-3 border-t border-gray-200">
+                        <span>Total</span>
+                        <span>GH&#8373;{{ order.total }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Info -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Payment</h2>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Method</span>
+                        <span class="text-gray-900">{{ order.get_payment_method_display }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Status</span>
+                        <span class="{% if order.payment_status == 'paid' %}text-green-600{% else %}text-yellow-600{% endif %} font-medium">
+                            {{ order.get_payment_status_display }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shipping Address -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Shipping Address</h2>
+                <p class="text-gray-600 text-sm">
+                    {{ order.get_full_name }}<br>
+                    {{ order.shipping_address_line_1 }}<br>
+                    {% if order.shipping_address_line_2 %}{{ order.shipping_address_line_2 }}<br>{% endif %}
+                    {{ order.shipping_city }}, {{ order.shipping_region }}<br>
+                    Phone: {{ order.phone }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

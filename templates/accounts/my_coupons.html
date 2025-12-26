@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}My Coupons - Mablex Store{% endblock %}
+
+{% block content %}
+<div class="bg-gradient-to-b from-gray-50 to-white min-h-screen py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Sidebar -->
+            {% include 'accounts/includes/sidebar.html' with active='coupons' %}
+            
+            <!-- Main Content -->
+            <div class="flex-1 space-y-6">
+                <!-- Header -->
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-gray-900">My Coupons</h1>
+                    <p class="text-gray-600 mt-2">View and manage all your redeemed coupon codes</p>
+                </div>
+
+        <!-- Active Coupons -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">Active Coupons</h2>
+            {% if active_coupons %}
+            <div class="space-y-4">
+                {% for coupon in active_coupons %}
+                <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-bold text-gray-900">{{ coupon.reward_product.name }}</h3>
+                            <p class="text-gray-600 text-sm mt-1">{{ coupon.reward_product.description }}</p>
+                            
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                                <div>
+                                    <p class="text-gray-600 text-xs">Coupon Code</p>
+                                    <p class="font-mono font-bold text-lg text-gray-900">{{ coupon.coupon_code }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-600 text-xs">Discount Value</p>
+                                    <p class="font-bold text-green-600 text-lg">GH₵{{ coupon.reward_product.voucher_amount }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-600 text-xs">Redeemed On</p>
+                                    <p class="text-gray-900 text-sm">{{ coupon.redeemed_at|date:"M d, Y" }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-600 text-xs">Expires On</p>
+                                    <p class="text-gray-900 text-sm">{{ coupon.expires_at|date:"M d, Y" }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" 
+                                data-coupon="{{ coupon.coupon_code }}"
+                                class="copy-coupon-btn px-6 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition whitespace-nowrap">
+                            📋 Copy Code
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-8 text-center">
+                <svg class="w-16 h-16 mx-auto mb-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h-2m0 0h-2m2 0v-2m0 2v2m-6-4h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2z"/>
+                </svg>
+                <p class="text-blue-800 text-lg font-medium mb-2">No Active Coupons</p>
+                <p class="text-blue-600 mb-4">Earn points and redeem them for exclusive coupon codes!</p>
+                <a href="{% url 'accounts:rewards' %}" class="inline-block px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+                    Start Earning Points
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Used & Expired Coupons -->
+        {% if used_coupons %}
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">Used & Expired</h2>
+            <div class="space-y-3">
+                {% for coupon in used_coupons %}
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200 opacity-75">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h4 class="font-bold text-gray-600">{{ coupon.reward_product.name }}</h4>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-2 text-sm">
+                                <div>
+                                    <p class="text-gray-500 text-xs">Code</p>
+                                    <p class="font-mono text-gray-600">{{ coupon.coupon_code }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 text-xs">Status</p>
+                                    <p class="font-bold {% if coupon.is_used %}text-gray-600{% else %}text-red-600{% endif %}">
+                                        {% if coupon.is_used %}✓ Used{% else %}✗ Expired{% endif %}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 text-xs">Redeemed</p>
+                                    <p class="text-gray-600">{{ coupon.redeemed_at|date:"M d, Y" }}</p>
+                                </div>
+                                {% if coupon.used_at %}
+                                <div>
+                                    <p class="text-gray-500 text-xs">Used</p>
+                                    <p class="text-gray-600">{{ coupon.used_at|date:"M d, Y" }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Info Section -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <h3 class="font-bold text-lg mb-4">How to Use Your Coupons</h3>
+            <ol class="space-y-3 text-gray-700">
+                <li class="flex gap-3">
+                    <span class="font-bold text-green-600 flex-shrink-0">1.</span>
+                    <span><strong>Copy Code:</strong> Click the "Copy Code" button to copy the coupon code</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="font-bold text-green-600 flex-shrink-0">2.</span>
+                    <span><strong>Add Items:</strong> Browse and add products to your cart</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="font-bold text-green-600 flex-shrink-0">3.</span>
+                    <span><strong>Checkout:</strong> Go to checkout and paste the coupon code</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="font-bold text-green-600 flex-shrink-0">4.</span>
+                    <span><strong>Discount Applied:</strong> Your discount will be automatically applied</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="font-bold text-red-600 flex-shrink-0">⚠</span>
+                    <span><strong>One-Time Use:</strong> Each coupon can only be used once and expires after 90 days</span>
+                </li>
+            </ol>
+        </div>
+    </div>
+</div>
+
+<script>
+// Copy coupon code functionality
+document.querySelectorAll('.copy-coupon-btn').forEach(button => {
+    button.addEventListener('click', function(e) {
+        e.preventDefault();
+        const couponCode = this.getAttribute('data-coupon');
+        
+        // Use modern clipboard API with fallback
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(couponCode).then(() => {
+                // Visual feedback
+                const originalText = this.textContent;
+                this.textContent = '✓ Copied!';
+                this.classList.add('bg-green-800');
+                
+                setTimeout(() => {
+                    this.textContent = originalText;
+                    this.classList.remove('bg-green-800');
+                }, 2000);
+            }).catch(() => {
+                fallbackCopy(couponCode);
+            });
+        } else {
+            fallbackCopy(couponCode);
+        }
+    });
+});
+
+// Fallback copy method for older browsers
+function fallbackCopy(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    
+    try {
+        document.execCommand('copy');
+    } catch (err) {
+        console.error('Failed to copy:', err);
+    }
+    
+    document.body.removeChild(textarea);
+}
+</script>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

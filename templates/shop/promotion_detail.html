@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ promotion.name }} - Mablex Store{% endblock %}
+
+{% block content %}
+<!-- Promotion Hero -->
+<section class="relative py-12 md:py-20 overflow-hidden" 
+         style="background: linear-gradient(135deg, {{ promotion.background_color }} 0%, #1a1a1a 100%);">
+    {% if promotion.banner_image %}
+    <div class="absolute inset-0">
+        <img src="{{ promotion.banner_image.url }}" alt="{{ promotion.name }}" class="w-full h-full object-cover opacity-30">
+    </div>
+    {% endif %}
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" style="color: {{ promotion.text_color }}">
+        <div class="text-center max-w-3xl mx-auto">
+            <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full mb-4">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/>
+                </svg>
+                <span class="font-semibold uppercase">{{ promotion.get_promotion_type_display }}</span>
+            </div>
+            
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">{{ promotion.name }}</h1>
+            
+            {% if promotion.description %}
+            <p class="text-lg md:text-xl opacity-90 mb-6">{{ promotion.description }}</p>
+            {% endif %}
+            
+            <div class="flex items-center justify-center gap-6 mb-8">
+                <div class="text-center">
+                    <span class="text-4xl md:text-6xl font-bold">{{ promotion.discount_percentage }}%</span>
+                    <span class="block text-sm opacity-80">OFF</span>
+                </div>
+            </div>
+            
+            {% if promotion.show_countdown %}
+            <!-- Countdown Timer -->
+            <div x-data="countdown('{{ promotion.end_date|date:'c' }}')" class="flex justify-center gap-4 mb-6">
+                <div class="bg-white/20 backdrop-blur-sm px-4 py-3 rounded-xl text-center min-w-[70px]">
+                    <span class="text-2xl md:text-3xl font-bold" x-text="days">00</span>
+                    <span class="block text-xs opacity-80">Days</span>
+                </div>
+                <div class="bg-white/20 backdrop-blur-sm px-4 py-3 rounded-xl text-center min-w-[70px]">
+                    <span class="text-2xl md:text-3xl font-bold" x-text="hours">00</span>
+                    <span class="block text-xs opacity-80">Hours</span>
+                </div>
+                <div class="bg-white/20 backdrop-blur-sm px-4 py-3 rounded-xl text-center min-w-[70px]">
+                    <span class="text-2xl md:text-3xl font-bold" x-text="minutes">00</span>
+                    <span class="block text-xs opacity-80">Mins</span>
+                </div>
+                <div class="bg-white/20 backdrop-blur-sm px-4 py-3 rounded-xl text-center min-w-[70px]">
+                    <span class="text-2xl md:text-3xl font-bold" x-text="seconds">00</span>
+                    <span class="block text-xs opacity-80">Secs</span>
+                </div>
+            </div>
+            <p class="text-sm opacity-80">Ends {{ promotion.end_date|date:"F j, Y g:i A" }}</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Products Grid -->
+<section class="py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between mb-8">
+            <h2 class="text-2xl font-bold text-gray-900">
+                {{ products.paginator.count }} Product{{ products.paginator.count|pluralize }} on Sale
+            </h2>
+            <a href="{% url 'shop:promotions' %}" class="text-brand-amber font-medium hover:underline flex items-center gap-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                All Promotions
+            </a>
+        </div>
+        
+        {% if products %}
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            {% for product in products %}
+            {% include 'shop/includes/product_card.html' with product=product promotion=promotion %}
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if products.has_other_pages %}
+        <div class="mt-12 flex justify-center">
+            <nav class="flex items-center gap-2">
+                {% if products.has_previous %}
+                <a href="?page={{ products.previous_page_number }}" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Previous</a>
+                {% endif %}
+                
+                {% for num in products.paginator.page_range %}
+                    {% if products.number == num %}
+                    <span class="px-4 py-2 bg-brand-amber text-white rounded-lg">{{ num }}</span>
+                    {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+                    <a href="?page={{ num }}" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if products.has_next %}
+                <a href="?page={{ products.next_page_number }}" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Next</a>
+                {% endif %}
+            </nav>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-12">
+            <p class="text-gray-500">No products in this promotion yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Related Promotions -->
+{% if related_promotions %}
+<section class="py-12 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-2xl font-bold text-gray-900 mb-8">Other Active Promotions</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {% for promo in related_promotions %}
+            <a href="{% url 'shop:promotion_detail' promo.slug %}" 
+               class="group bg-white rounded-xl shadow-md hover:shadow-lg transition overflow-hidden">
+                <div class="h-32" style="background: linear-gradient(135deg, {{ promo.background_color }} 0%, #333 100%);">
+                    {% if promo.banner_image %}
+                    <img src="{{ promo.banner_image.url }}" alt="{{ promo.name }}" class="w-full h-full object-cover opacity-50">
+                    {% endif %}
+                </div>
+                <div class="p-4">
+                    <span class="text-xs font-bold text-brand-amber uppercase">{{ promo.get_promotion_type_display }}</span>
+                    <h3 class="font-bold text-gray-900 mt-1 group-hover:text-brand-amber transition">{{ promo.name }}</h3>
+                    <p class="text-sm text-gray-500 mt-1">Up to {{ promo.discount_percentage }}% off</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function countdown(endDate) {
+    return {
+        days: '00',
+        hours: '00',
+        minutes: '00',
+        seconds: '00',
+        init() {
+            this.updateCountdown();
+            setInterval(() => this.updateCountdown(), 1000);
+        },
+        updateCountdown() {
+            const end = new Date(endDate).getTime();
+            const now = new Date().getTime();
+            const distance = end - now;
+            
+            if (distance < 0) {
+                this.days = '00';
+                this.hours = '00';
+                this.minutes = '00';
+                this.seconds = '00';
+                return;
+            }
+            
+            this.days = String(Math.floor(distance / (1000 * 60 * 60 * 24))).padStart(2, '0');
+            this.hours = String(Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+            this.minutes = String(Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+            this.seconds = String(Math.floor((distance % (1000 * 60)) / 1000)).padStart(2, '0');
+        }
+    }
+}
+</script>
+{% endblock %}

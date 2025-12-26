@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}Compare Products - Mablex Store{% endblock %}
+
+{% block content %}
+<div class="bg-gradient-to-b from-gray-50 to-white min-h-screen py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Compare Products</h1>
+            <p class="text-gray-500">Compare up to {{ max_products }} products side by side</p>
+        </div>
+
+        {% if products %}
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <!-- Product Images & Names -->
+                    <thead>
+                        <tr class="border-b border-gray-100">
+                            <th class="p-4 text-left text-sm font-semibold text-gray-900 bg-gray-50 w-40">Product</th>
+                            {% for product in products %}
+                            <td class="p-4 text-center min-w-[200px]">
+                                <div class="relative">
+                                    <!-- Remove Button -->
+                                    <form action="{% url 'shop:remove_from_compare' product_id=product.id %}" method="POST" class="absolute -top-2 -right-2 z-10">
+                                        {% csrf_token %}
+                                        <button type="submit" class="bg-red-100 text-red-500 w-6 h-6 rounded-full flex items-center justify-center hover:bg-red-200 transition">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                    
+                                    <a href="{{ product.get_absolute_url }}">
+                                        <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                                             class="w-32 h-32 object-cover rounded-xl mx-auto mb-3">
+                                        <h3 class="font-semibold text-gray-900 text-sm line-clamp-2 hover:text-brand-amber transition">
+                                            {{ product.name }}
+                                        </h3>
+                                    </a>
+                                </div>
+                            </td>
+                            {% endfor %}
+                            {% if products.count < max_products %}
+                            <td class="p-4 text-center min-w-[200px]">
+                                <a href="{% url 'shop:shop' %}" class="inline-flex flex-col items-center gap-2 text-gray-400 hover:text-brand-amber transition">
+                                    <div class="w-32 h-32 border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center hover:border-brand-amber transition">
+                                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                        </svg>
+                                    </div>
+                                    <span class="text-sm">Add Product</span>
+                                </a>
+                            </td>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    
+                    <tbody>
+                        <!-- Price -->
+                        <tr class="border-b border-gray-50">
+                            <th class="p-4 text-left text-sm font-semibold text-gray-900 bg-gray-50">Price</th>
+                            {% for product in products %}
+                            <td class="p-4 text-center">
+                                <div class="text-lg font-bold text-brand-amber">GH₵{{ product.price }}</div>
+                                {% if product.is_on_sale %}
+                                <div class="text-sm text-gray-400 line-through">GH₵{{ product.compare_at_price }}</div>
+                                <span class="text-xs text-green-600 font-semibold">{{ product.discount_percentage }}% OFF</span>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                            {% if products.count < max_products %}<td></td>{% endif %}
+                        </tr>
+                        
+                        <!-- Category -->
+                        <tr class="border-b border-gray-50">
+                            <th class="p-4 text-left text-sm font-semibold text-gray-900 bg-gray-50">Category</th>
+                            {% for product in products %}
+                            <td class="p-4 text-center text-sm text-gray-600">
+                                {{ product.category.name|default:'-' }}
+                            </td>
+                            {% endfor %}
+                            {% if products.count < max_products %}<td></td>{% endif %}
+                        </tr>
+                        
+                        <!-- Brand -->
+                        <tr class="border-b border-gray-50">
+                            <th class="p-4 text-left text-sm font-semibold text-gray-900 bg-gray-50">Brand</th>
+                            {% for product in products %}
+                            <td class="p-4 text-center text-sm text-gray-600">
+                                {{ product.brand.name|default:'-' }}
+                            </td>
+                            {% endfor %}
+                            {% if products.count < max_products %}<td></td>{% endif %}
+                        </tr>
+                        
+                        <!-- Rating -->
+                        <tr class="border-b border-gray-50">
+                            <th class="p-4 text-left text-sm font-semibold text-gray-900 bg-gray-50">Rating</th>
+                            {% for product in products %}
+                            <td class="p-4 text-center">
+                                <div class="flex items-center justify-center gap-1">
+                                    {% for i in "12345" %}
+                                    <svg class="w-4 h-4 {% if forloop.counter <= product.average_rating %}text-yellow-400{% else %}text-gray-300{% endif %}" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                    </svg>
+                                    {% endfor %}
+                                    <span class="text-xs text-gray-500 ml-1">({{ product.reviews_count }})</span>
+                                </div>
+                            </td>
+                            {% endfor %}
+                            {% if products.count < max_products %}<td></td>{% endif %}
+                        </tr>
+                        
+                        <!-- Availability -->
+                        <tr class="border-b border-gray-50">
+                            <th class="p-4 text-left text-sm font-semibold text-gray-900 bg-gray-50">Availability</th>
+                            {% for product in products %}
+                            <td class="p-4 text-center">
+                                {% if product.is_in_stock %}
+                                <span class="inline-flex items-center gap-1 text-green-600 text-sm">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                    In Stock
+                                </span>
+                                {% else %}
+                                <span class="inline-flex items-center gap-1 text-red-500 text-sm">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                    </svg>
+                                    Out of Stock
+                                </span>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                            {% if products.count < max_products %}<td></td>{% endif %}
+                        </tr>
+                        
+                        <!-- Description -->
+                        <tr class="border-b border-gray-50">
+                            <th class="p-4 text-left text-sm font-semibold text-gray-900 bg-gray-50 align-top">Description</th>
+                            {% for product in products %}
+                            <td class="p-4 text-sm text-gray-600">
+                                <p class="line-clamp-4">{{ product.short_description|default:product.description|truncatewords:30 }}</p>
+                            </td>
+                            {% endfor %}
+                            {% if products.count < max_products %}<td></td>{% endif %}
+                        </tr>
+                        
+                        <!-- Action -->
+                        <tr>
+                            <th class="p-4 text-left text-sm font-semibold text-gray-900 bg-gray-50">Action</th>
+                            {% for product in products %}
+                            <td class="p-4 text-center">
+                                {% if product.is_in_stock %}
+                                <form action="{% url 'cart:add' product_id=product.id %}" method="POST">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="w-full bg-brand-amber text-white py-2 px-4 rounded-lg text-sm font-semibold hover:bg-amber-600 transition">
+                                        Add to Cart
+                                    </button>
+                                </form>
+                                {% else %}
+                                <button disabled class="w-full bg-gray-200 text-gray-500 py-2 px-4 rounded-lg text-sm font-semibold cursor-not-allowed">
+                                    Out of Stock
+                                </button>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                            {% if products.count < max_products %}<td></td>{% endif %}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        {% else %}
+        <!-- Empty State -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center">
+            <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg class="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/>
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-3">No products to compare</h3>
+            <p class="text-gray-500 mb-6 max-w-md mx-auto">Add products to your comparison list to see them side by side.</p>
+            <a href="{% url 'shop:shop' %}" class="inline-flex items-center gap-2 bg-brand-amber text-white px-6 py-3 rounded-xl font-semibold hover:bg-amber-600 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                </svg>
+                Browse Products
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
